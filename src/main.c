@@ -10,6 +10,7 @@
 #include "welcome_ui.h"
 #include "add_player_ui.h"
 #include "retro_app_ui.h"
+#include "music_ui.h"
 
 #ifndef POKER_CHIP_RETRO_FEED_DIR
 #define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
@@ -44,6 +45,7 @@ int main(void)
         .add_player = lv_obj_create(NULL),
         .score = lv_obj_create(NULL),
         .retro = lv_obj_create(NULL),
+        .music = lv_obj_create(NULL),
         .open_screen = open_screen,
     };
     score_ui_create(&score_ui, &screens);
@@ -52,6 +54,10 @@ int main(void)
     home_ui_create(&screens);
     game_select_ui_create(&screens, &game, &score_ui);
     welcome_ui_create(&screens);
+    MusicUi music_ui = {.screens = &screens};
+
+    music_ui_create(&music_ui, &screens);
+
     RetroAppUi retro_ui;
     const char *feed_directory = getenv("POKER_CHIP_RETRO_FEED_DIR");
     retro_app_ui_create(&retro_ui, &screens,

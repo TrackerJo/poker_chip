@@ -13,6 +13,7 @@ typedef struct {
     lv_obj_t *score;
     lv_obj_t *welcome;
     lv_obj_t *retro;
+    lv_obj_t *music;
     void (*open_screen)(lv_obj_t *destination, uint32_t dissolve_ms);
 } UiScreens;
 
