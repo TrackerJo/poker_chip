@@ -59,6 +59,14 @@ static const GameSettings pinochle_settings = {
     .score_hand = score_pinochle_hand,
 };
 
+static const GameSettings cribbage_settings = {
+    .kind = CRIBBAGE,
+    .allow_negative_scores = false,
+    .max_players = 4,
+    .score_field_count = 1,
+    .score_fields = {{ .label = "Score", .min_value = 0, .max_value = 120 }}
+};
+
 typedef struct {
     const UiScreens *screens;
     GameState *game;
@@ -73,6 +81,7 @@ static const struct {
     { "Euchre", &euchre_settings },
     { "Oh Hell", &oh_hell_settings },
     { "Pinochle", &pinochle_settings},
+    { "Cribbage", &cribbage_settings},
     { "Score Counter", &point_counter_settings },
 };
 
@@ -104,11 +113,18 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
 
     lv_obj_t *list = lv_obj_create(screen);
     lv_obj_remove_style_all(list);
-    lv_obj_set_scrollable(list, false);
-    lv_obj_set_clickable(list, false);
-    lv_obj_set_size(list, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_size(list, 168, 120);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_AUTO);
+    lv_obj_set_style_width(list, 4, LV_PART_SCROLLBAR);
+    lv_obj_set_style_radius(list, LV_RADIUS_CIRCLE, LV_PART_SCROLLBAR);
+    lv_obj_set_style_bg_color(list, lv_color_hex(0x2459a3), LV_PART_SCROLLBAR);
+    lv_obj_set_style_bg_opa(list, LV_OPA_70, LV_PART_SCROLLBAR);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_align(list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_START);
     lv_obj_set_style_pad_row(list, 6, 0);
+    lv_obj_set_style_pad_column(list, 8, 0);
     lv_obj_align(list, LV_ALIGN_CENTER, 0, 4);
 
     static GameSelection selections[sizeof games / sizeof games[0]];
@@ -120,8 +136,12 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
             .settings = games[i].settings,
         };
         lv_obj_t *button = create_button(list, games[i].label, open_game, &selections[i]);
-        lv_obj_set_size(button, 148, 36);
+        lv_obj_set_size(button, 76, 36);
+        lv_obj_set_style_pad_all(button, 0, 0);
         lv_obj_set_style_bg_color(button, lv_color_hex(0x2459a3), 0);
+        lv_obj_t *label = lv_obj_get_child(button, 0);
+        lv_obj_set_width(label, 68);
+        lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     }
 
     lv_obj_t *back = create_icon_button(screen, LV_SYMBOL_LEFT, open_home,

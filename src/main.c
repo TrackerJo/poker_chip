@@ -9,6 +9,11 @@
 #include "game_select_ui.h"
 #include "welcome_ui.h"
 #include "add_player_ui.h"
+#include "retro_app_ui.h"
+
+#ifndef POKER_CHIP_RETRO_FEED_DIR
+#define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
+#endif
 
 
 static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
@@ -38,6 +43,7 @@ int main(void)
         .game_select = lv_obj_create(NULL),
         .add_player = lv_obj_create(NULL),
         .score = lv_obj_create(NULL),
+        .retro = lv_obj_create(NULL),
         .open_screen = open_screen,
     };
     score_ui_create(&score_ui, &screens);
@@ -46,6 +52,10 @@ int main(void)
     home_ui_create(&screens);
     game_select_ui_create(&screens, &game, &score_ui);
     welcome_ui_create(&screens);
+    RetroAppUi retro_ui;
+    const char *feed_directory = getenv("POKER_CHIP_RETRO_FEED_DIR");
+    retro_app_ui_create(&retro_ui, &screens,
+                         feed_directory ? feed_directory : POKER_CHIP_RETRO_FEED_DIR);
 
     lv_sdl_window_set_title(display, "Poker Chip");
     lv_sdl_mouse_create();

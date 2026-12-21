@@ -5,12 +5,17 @@
 #include "ui_screens.h"
 #include "components.h"
 
+enum { NAME_KEY_COUNT = 6 };
+
 typedef struct {
     GameState *game;
     const UiScreens *screens;
     lv_obj_t *name_input;
     lv_obj_t *status;
     lv_obj_t *name_view;
+    lv_obj_t *name_keys[NAME_KEY_COUNT];
+    const char *name_key_group;
+    lv_obj_t *space_key;
     lv_obj_t *roster_view;
     lv_obj_t *roster_list;
     lv_obj_t *add_icon;

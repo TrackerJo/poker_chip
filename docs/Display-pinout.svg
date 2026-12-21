@@ -1,0 +1,503 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1480" viewBox="0 0 1520 1480"><title>TOH143XRT-01CG2 • QSPI pinout on Sunway adapter</title>
+<rect x="0" y="0" width="1520" height="1480" rx="0" fill="#f2f5f8"/>
+<rect x="0" y="0" width="1520" height="140" rx="0" fill="#152b41"/>
+<text x="48" y="45" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#9edfe7">POKERCHIP     /     1.43″ AMOLED     /     TOH143XRT-01CG2</text>
+<text x="45" y="105" font-family="Arial, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#ffffff">Display connector pinout</text>
+<text x="1460" y="102" font-family="Arial, sans-serif" font-size="24" font-weight="700" text-anchor="end" fill="#ffffff">QSPI  +  I²C TOUCH</text>
+<rect x="44" y="196" width="1432" height="384" rx="18" fill="#125748"/>
+<rect x="652" y="151" width="216" height="86" rx="2" fill="#cd8536"/>
+<path d="M661.0 153 L661.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M667.6 153 L667.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M674.2 153 L674.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M680.8 153 L680.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M687.4 153 L687.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M694.0 153 L694.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M700.6 153 L700.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M707.2 153 L707.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M713.8 153 L713.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M720.4 153 L720.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M727.0 153 L727.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M733.6 153 L733.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M740.2 153 L740.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M746.8 153 L746.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M753.4 153 L753.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M760.0 153 L760.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M766.6 153 L766.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M773.2 153 L773.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M779.8 153 L779.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M786.4 153 L786.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M793.0 153 L793.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M799.6 153 L799.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M806.2 153 L806.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M812.8 153 L812.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M819.4 153 L819.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M826.0 153 L826.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M832.6 153 L832.6 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M839.2 153 L839.2 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M845.8 153 L845.8 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M852.4 153 L852.4 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<path d="M859.0 153 L859.0 225" stroke="#eaba65" stroke-width="2" stroke-linecap="round"/>
+<rect x="635" y="215" width="250" height="31" rx="4" fill="#152b41"/>
+<text x="916" y="182" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#465f74">↑   Ribbon to round screen</text>
+<text x="73" y="241" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#ffffff">FPC–DIP ADAPTER (03)</text>
+<text x="1444" y="241" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#ffffff">PRINTED SIDE UP</text>
+<circle cx="484" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="484" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="513" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="513" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="542" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="542" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="571" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="571" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="600" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="600" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="629" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="629" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="658" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="658" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="687" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="687" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="716" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="716" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="745" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="745" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="774" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="774" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="803" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="803" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="832" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="832" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="861" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="861" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="890" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="890" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="919" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="919" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="948" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="948" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="977" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="977" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="1006" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="1006" cy="286" r="5" fill="#91b8a7"/>
+<circle cx="1035" cy="269" r="5" fill="#91b8a7"/>
+<circle cx="1035" cy="286" r="5" fill="#91b8a7"/>
+<text x="1070" y="284" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#c8e7dd">Skip small holes</text>
+<text x="62" y="337" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#ffffff">COL.</text>
+<text x="62" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#ffffff">UPPER</text>
+<text x="62" y="493" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#ffffff">LOWER</text>
+<text x="183" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">1</text>
+<circle cx="183" cy="412" r="24" fill="#ffffff"/>
+<circle cx="183" cy="412" r="21" fill="#007b70"/>
+<text x="183" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">2</text>
+<text x="183" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">INT</text>
+<rect x="158" y="461" width="50" height="50" rx="1" fill="#ffffff"/>
+<circle cx="183" cy="486" r="24" fill="#ffffff"/>
+<circle cx="183" cy="486" r="21" fill="#284562"/>
+<text x="183" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<text x="183" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="248" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">2</text>
+<circle cx="248" cy="412" r="24" fill="#ffffff"/>
+<circle cx="248" cy="412" r="21" fill="#007b70"/>
+<text x="248" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<text x="248" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">SDA</text>
+<circle cx="248" cy="486" r="24" fill="#ffffff"/>
+<circle cx="248" cy="486" r="21" fill="#007b70"/>
+<text x="248" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">3</text>
+<text x="248" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">RST</text>
+<text x="313" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">3</text>
+<circle cx="313" cy="412" r="24" fill="#ffffff"/>
+<circle cx="313" cy="412" r="21" fill="#b82f48"/>
+<text x="313" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">6</text>
+<text x="313" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">TP3V3</text>
+<circle cx="313" cy="486" r="24" fill="#ffffff"/>
+<circle cx="313" cy="486" r="21" fill="#007b70"/>
+<text x="313" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">5</text>
+<text x="313" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">SCL</text>
+<text x="378" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">4</text>
+<circle cx="378" cy="412" r="24" fill="#ffffff"/>
+<circle cx="378" cy="412" r="21" fill="#b82f48"/>
+<text x="378" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">8</text>
+<text x="378" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">IOVCC</text>
+<circle cx="378" cy="486" r="24" fill="#ffffff"/>
+<circle cx="378" cy="486" r="21" fill="#284562"/>
+<text x="378" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">7</text>
+<text x="378" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="443" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">5</text>
+<circle cx="443" cy="412" r="24" fill="#ffffff"/>
+<circle cx="443" cy="412" r="21" fill="#a25500"/>
+<text x="443" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">10</text>
+<text x="443" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">VBAT</text>
+<circle cx="443" cy="486" r="24" fill="#ffffff"/>
+<circle cx="443" cy="486" r="21" fill="#b82f48"/>
+<text x="443" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">9</text>
+<text x="443" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">VCI</text>
+<text x="508" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">6</text>
+<path d="M476 317 L476 554" stroke="#609485" stroke-width="1" stroke-linecap="round"/>
+<circle cx="508" cy="412" r="24" fill="#ffffff"/>
+<circle cx="508" cy="412" r="21" fill="#284562"/>
+<text x="508" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">12</text>
+<text x="508" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="508" cy="486" r="24" fill="#ffffff"/>
+<circle cx="508" cy="486" r="21" fill="#b82f48"/>
+<text x="508" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">11</text>
+<text x="508" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">EN</text>
+<text x="573" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">7</text>
+<circle cx="573" cy="412" r="24" fill="#ffffff"/>
+<circle cx="573" cy="412" r="21" fill="#1264c4"/>
+<text x="573" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">14</text>
+<text x="573" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">RESET</text>
+<circle cx="573" cy="486" r="24" fill="#ffffff"/>
+<circle cx="573" cy="486" r="21" fill="#697a84"/>
+<text x="573" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">13</text>
+<text x="573" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">MTP</text>
+<text x="638" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">8</text>
+<circle cx="638" cy="412" r="24" fill="#ffffff"/>
+<circle cx="638" cy="412" r="21" fill="#1264c4"/>
+<text x="638" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">16</text>
+<text x="638" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">D0</text>
+<circle cx="638" cy="486" r="24" fill="#ffffff"/>
+<circle cx="638" cy="486" r="21" fill="#1264c4"/>
+<text x="638" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">15</text>
+<text x="638" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">CS</text>
+<text x="703" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">9</text>
+<circle cx="703" cy="412" r="24" fill="#ffffff"/>
+<circle cx="703" cy="412" r="21" fill="#1264c4"/>
+<text x="703" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">18</text>
+<text x="703" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">CLK</text>
+<circle cx="703" cy="486" r="24" fill="#ffffff"/>
+<circle cx="703" cy="486" r="21" fill="#1264c4"/>
+<text x="703" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">17</text>
+<text x="703" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">D1</text>
+<text x="768" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">10</text>
+<circle cx="768" cy="412" r="24" fill="#ffffff"/>
+<circle cx="768" cy="412" r="21" fill="#1264c4"/>
+<text x="768" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">20</text>
+<text x="768" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">D2</text>
+<circle cx="768" cy="486" r="24" fill="#ffffff"/>
+<circle cx="768" cy="486" r="21" fill="#1264c4"/>
+<text x="768" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">19</text>
+<text x="768" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">D3</text>
+<text x="833" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">11</text>
+<path d="M801 317 L801 554" stroke="#609485" stroke-width="1" stroke-linecap="round"/>
+<circle cx="833" cy="412" r="24" fill="#ffffff"/>
+<circle cx="833" cy="412" r="21" fill="#284562"/>
+<text x="833" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">22</text>
+<text x="833" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="833" cy="486" r="24" fill="#ffffff"/>
+<circle cx="833" cy="486" r="21" fill="#697a84"/>
+<text x="833" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">21</text>
+<text x="833" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">TE</text>
+<text x="898" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">12</text>
+<circle cx="898" cy="412" r="24" fill="#ffffff"/>
+<circle cx="898" cy="412" r="21" fill="#284562"/>
+<text x="898" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">24</text>
+<text x="898" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="898" cy="486" r="24" fill="#ffffff"/>
+<circle cx="898" cy="486" r="21" fill="#284562"/>
+<text x="898" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">23</text>
+<text x="898" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="963" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">13</text>
+<circle cx="963" cy="412" r="24" fill="#ffffff"/>
+<circle cx="963" cy="412" r="21" fill="#284562"/>
+<text x="963" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">26</text>
+<text x="963" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="963" cy="486" r="24" fill="#ffffff"/>
+<circle cx="963" cy="486" r="21" fill="#284562"/>
+<text x="963" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">25</text>
+<text x="963" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="1028" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">14</text>
+<circle cx="1028" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1028" cy="412" r="21" fill="#284562"/>
+<text x="1028" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">28</text>
+<text x="1028" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="1028" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1028" cy="486" r="21" fill="#284562"/>
+<text x="1028" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">27</text>
+<text x="1028" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="1093" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">15</text>
+<circle cx="1093" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1093" cy="412" r="21" fill="#284562"/>
+<text x="1093" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">30</text>
+<text x="1093" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<circle cx="1093" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1093" cy="486" r="21" fill="#284562"/>
+<text x="1093" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">29</text>
+<text x="1093" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="1158" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">16</text>
+<path d="M1126 317 L1126 554" stroke="#609485" stroke-width="1" stroke-linecap="round"/>
+<circle cx="1158" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1158" cy="412" r="21" fill="#697a84"/>
+<text x="1158" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">32</text>
+<text x="1158" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="1158" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1158" cy="486" r="21" fill="#284562"/>
+<text x="1158" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">31</text>
+<text x="1158" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">GND</text>
+<text x="1223" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">17</text>
+<circle cx="1223" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1223" cy="412" r="21" fill="#697a84"/>
+<text x="1223" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">34</text>
+<text x="1223" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="1223" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1223" cy="486" r="21" fill="#697a84"/>
+<text x="1223" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">33</text>
+<text x="1223" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<text x="1288" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">18</text>
+<circle cx="1288" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1288" cy="412" r="21" fill="#697a84"/>
+<text x="1288" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">36</text>
+<text x="1288" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="1288" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1288" cy="486" r="21" fill="#697a84"/>
+<text x="1288" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">35</text>
+<text x="1288" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<text x="1353" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">19</text>
+<circle cx="1353" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1353" cy="412" r="21" fill="#697a84"/>
+<text x="1353" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">38</text>
+<text x="1353" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="1353" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1353" cy="486" r="21" fill="#697a84"/>
+<text x="1353" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">37</text>
+<text x="1353" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<text x="1418" y="337" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#b8e1cd">20</text>
+<circle cx="1418" cy="412" r="24" fill="#ffffff"/>
+<circle cx="1418" cy="412" r="21" fill="#697a84"/>
+<text x="1418" y="419" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">NC</text>
+<text x="1418" y="376" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="1418" cy="486" r="24" fill="#ffffff"/>
+<circle cx="1418" cy="486" r="21" fill="#697a84"/>
+<text x="1418" y="493" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">39</text>
+<text x="1418" y="542" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">—</text>
+<circle cx="60" cy="620" r="10" fill="#1264c4"/>
+<text x="80" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">Display</text>
+<circle cx="256" cy="620" r="10" fill="#007b70"/>
+<text x="276" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">Touch</text>
+<circle cx="451" cy="620" r="10" fill="#284562"/>
+<text x="471" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">Ground</text>
+<circle cx="655" cy="620" r="10" fill="#b82f48"/>
+<text x="675" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">Supply / enable</text>
+<circle cx="915" cy="620" r="10" fill="#a25500"/>
+<text x="935" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">VBAT</text>
+<circle cx="1099" cy="620" r="10" fill="#697a84"/>
+<text x="1119" y="627" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152b41">Leave open for this test</text>
+<rect x="44" y="661" width="708" height="630" rx="10" fill="#ffffff"/>
+<text x="66" y="697" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#152b41">LOWER   /   ODD PINS</text>
+<text x="723" y="696" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#465f74">COUNT FROM LEFT</text>
+<rect x="54" y="711" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="735" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 1</text>
+<circle cx="164" cy="729" r="18" fill="#ffffff"/>
+<circle cx="164" cy="729" r="16" fill="#284562"/>
+<text x="164" y="735" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<text x="202" y="736" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="736" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<text x="64" y="770" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 2</text>
+<circle cx="164" cy="764" r="18" fill="#ffffff"/>
+<circle cx="164" cy="764" r="16" fill="#007b70"/>
+<text x="164" y="770" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">3</text>
+<text x="202" y="771" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#007b70">RST</text>
+<text x="342" y="771" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Touch reset</text>
+<rect x="54" y="781" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="805" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 3</text>
+<circle cx="164" cy="799" r="18" fill="#ffffff"/>
+<circle cx="164" cy="799" r="16" fill="#007b70"/>
+<text x="164" y="805" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">5</text>
+<text x="202" y="806" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#007b70">SCL</text>
+<text x="342" y="806" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Touch clock · I²C</text>
+<text x="64" y="840" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 4</text>
+<circle cx="164" cy="834" r="18" fill="#ffffff"/>
+<circle cx="164" cy="834" r="16" fill="#284562"/>
+<text x="164" y="840" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">7</text>
+<text x="202" y="841" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="841" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<rect x="54" y="851" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="875" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 5</text>
+<circle cx="164" cy="869" r="18" fill="#ffffff"/>
+<circle cx="164" cy="869" r="16" fill="#b82f48"/>
+<text x="164" y="875" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">9</text>
+<text x="202" y="876" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#b82f48">VCI</text>
+<text x="342" y="876" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Analog supply · 2.8–3.3 V</text>
+<text x="64" y="910" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 6</text>
+<circle cx="164" cy="904" r="18" fill="#ffffff"/>
+<circle cx="164" cy="904" r="16" fill="#b82f48"/>
+<text x="164" y="910" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">11</text>
+<text x="202" y="911" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#b82f48">EN</text>
+<text x="342" y="911" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">VCI enable · 3.3 V</text>
+<rect x="54" y="921" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="945" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 7</text>
+<circle cx="164" cy="939" r="18" fill="#ffffff"/>
+<circle cx="164" cy="939" r="16" fill="#697a84"/>
+<text x="164" y="945" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">13</text>
+<text x="202" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#697a84">MTP</text>
+<text x="342" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Programming · leave open</text>
+<text x="64" y="980" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 8</text>
+<circle cx="164" cy="974" r="18" fill="#ffffff"/>
+<circle cx="164" cy="974" r="16" fill="#1264c4"/>
+<text x="164" y="980" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">15</text>
+<text x="202" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">CS</text>
+<text x="342" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Chip select</text>
+<rect x="54" y="991" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="1015" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 9</text>
+<circle cx="164" cy="1009" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1009" r="16" fill="#1264c4"/>
+<text x="164" y="1015" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">17</text>
+<text x="202" y="1016" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">D1</text>
+<text x="342" y="1016" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">QSPI data 1</text>
+<text x="64" y="1050" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 10</text>
+<circle cx="164" cy="1044" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1044" r="16" fill="#1264c4"/>
+<text x="164" y="1050" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">19</text>
+<text x="202" y="1051" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">D3</text>
+<text x="342" y="1051" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">QSPI data 3</text>
+<rect x="54" y="1061" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="1085" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 11</text>
+<circle cx="164" cy="1079" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1079" r="16" fill="#697a84"/>
+<text x="164" y="1085" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">21</text>
+<text x="202" y="1086" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#697a84">TE</text>
+<text x="342" y="1086" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Frame sync · optional</text>
+<text x="64" y="1120" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 12</text>
+<circle cx="164" cy="1114" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1114" r="16" fill="#284562"/>
+<text x="164" y="1120" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">23</text>
+<text x="202" y="1121" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="1121" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">D1P → ground</text>
+<rect x="54" y="1131" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="1155" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 13</text>
+<circle cx="164" cy="1149" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1149" r="16" fill="#284562"/>
+<text x="164" y="1155" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">25</text>
+<text x="202" y="1156" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="1156" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<text x="64" y="1190" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 14</text>
+<circle cx="164" cy="1184" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1184" r="16" fill="#284562"/>
+<text x="164" y="1190" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">27</text>
+<text x="202" y="1191" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="1191" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">CLKN → ground</text>
+<rect x="54" y="1201" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="64" y="1225" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 15</text>
+<circle cx="164" cy="1219" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1219" r="16" fill="#284562"/>
+<text x="164" y="1225" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">29</text>
+<text x="202" y="1226" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="1226" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">D0P → ground</text>
+<text x="64" y="1260" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 16</text>
+<circle cx="164" cy="1254" r="18" fill="#ffffff"/>
+<circle cx="164" cy="1254" r="16" fill="#284562"/>
+<text x="164" y="1260" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">31</text>
+<text x="202" y="1261" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="342" y="1261" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<rect x="768" y="661" width="708" height="630" rx="10" fill="#ffffff"/>
+<text x="790" y="697" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#152b41">UPPER   /   EVEN PINS</text>
+<text x="1447" y="696" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#465f74">COUNT FROM LEFT</text>
+<rect x="778" y="711" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="735" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 1</text>
+<circle cx="888" cy="729" r="18" fill="#ffffff"/>
+<circle cx="888" cy="729" r="16" fill="#007b70"/>
+<text x="888" y="735" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">2</text>
+<text x="926" y="736" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#007b70">INT</text>
+<text x="1066" y="736" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Touch interrupt</text>
+<text x="788" y="770" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 2</text>
+<circle cx="888" cy="764" r="18" fill="#ffffff"/>
+<circle cx="888" cy="764" r="16" fill="#007b70"/>
+<text x="888" y="770" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<text x="926" y="771" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#007b70">SDA</text>
+<text x="1066" y="771" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Touch data · I²C</text>
+<rect x="778" y="781" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="805" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 3</text>
+<circle cx="888" cy="799" r="18" fill="#ffffff"/>
+<circle cx="888" cy="799" r="16" fill="#b82f48"/>
+<text x="888" y="805" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">6</text>
+<text x="926" y="806" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#b82f48">TP3V3</text>
+<text x="1066" y="806" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Touch supply · 2.8–3.3 V</text>
+<text x="788" y="840" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 4</text>
+<circle cx="888" cy="834" r="18" fill="#ffffff"/>
+<circle cx="888" cy="834" r="16" fill="#b82f48"/>
+<text x="888" y="840" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">8</text>
+<text x="926" y="841" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#b82f48">IOVCC</text>
+<text x="1066" y="841" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Logic supply · 1.8–3.3 V</text>
+<rect x="778" y="851" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="875" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 5</text>
+<circle cx="888" cy="869" r="18" fill="#ffffff"/>
+<circle cx="888" cy="869" r="16" fill="#a25500"/>
+<text x="888" y="875" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">10</text>
+<text x="926" y="876" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#a25500">VBAT</text>
+<text x="1066" y="876" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Main supply · 3.7 V typical</text>
+<text x="788" y="910" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 6</text>
+<circle cx="888" cy="904" r="18" fill="#ffffff"/>
+<circle cx="888" cy="904" r="16" fill="#284562"/>
+<text x="888" y="910" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">12</text>
+<text x="926" y="911" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="911" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<rect x="778" y="921" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="945" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 7</text>
+<circle cx="888" cy="939" r="18" fill="#ffffff"/>
+<circle cx="888" cy="939" r="16" fill="#1264c4"/>
+<text x="888" y="945" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">14</text>
+<text x="926" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">RESET</text>
+<text x="1066" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Display reset</text>
+<text x="788" y="980" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 8</text>
+<circle cx="888" cy="974" r="18" fill="#ffffff"/>
+<circle cx="888" cy="974" r="16" fill="#1264c4"/>
+<text x="888" y="980" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">16</text>
+<text x="926" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">D0</text>
+<text x="1066" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">QSPI data 0</text>
+<rect x="778" y="991" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="1015" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 9</text>
+<circle cx="888" cy="1009" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1009" r="16" fill="#1264c4"/>
+<text x="888" y="1015" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">18</text>
+<text x="926" y="1016" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">CLK</text>
+<text x="1066" y="1016" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">QSPI clock</text>
+<text x="788" y="1050" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 10</text>
+<circle cx="888" cy="1044" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1044" r="16" fill="#1264c4"/>
+<text x="888" y="1050" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">20</text>
+<text x="926" y="1051" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#1264c4">D2</text>
+<text x="1066" y="1051" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">QSPI data 2</text>
+<rect x="778" y="1061" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="1085" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 11</text>
+<circle cx="888" cy="1079" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1079" r="16" fill="#284562"/>
+<text x="888" y="1085" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">22</text>
+<text x="926" y="1086" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="1086" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<text x="788" y="1120" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 12</text>
+<circle cx="888" cy="1114" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1114" r="16" fill="#284562"/>
+<text x="888" y="1120" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">24</text>
+<text x="926" y="1121" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="1121" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">D1N → ground</text>
+<rect x="778" y="1131" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="1155" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 13</text>
+<circle cx="888" cy="1149" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1149" r="16" fill="#284562"/>
+<text x="888" y="1155" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">26</text>
+<text x="926" y="1156" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="1156" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">CLKP → ground</text>
+<text x="788" y="1190" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 14</text>
+<circle cx="888" cy="1184" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1184" r="16" fill="#284562"/>
+<text x="888" y="1190" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">28</text>
+<text x="926" y="1191" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="1191" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Ground</text>
+<rect x="778" y="1201" width="688" height="34" rx="4" fill="#f2f5f8"/>
+<text x="788" y="1225" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 15</text>
+<circle cx="888" cy="1219" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1219" r="16" fill="#284562"/>
+<text x="888" y="1225" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">30</text>
+<text x="926" y="1226" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#284562">GND</text>
+<text x="1066" y="1226" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">D0N → ground</text>
+<text x="788" y="1260" font-family="Arial, sans-serif" font-size="17" font-weight="500" text-anchor="start" fill="#465f74">Col 16</text>
+<circle cx="888" cy="1254" r="18" fill="#ffffff"/>
+<circle cx="888" cy="1254" r="16" fill="#697a84"/>
+<text x="888" y="1260" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">–</text>
+<text x="926" y="1261" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#697a84">32–39, NC</text>
+<text x="1066" y="1261" font-family="Arial, sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152b41">Unused on this panel</text>
+<rect x="44" y="1310" width="1432" height="131" rx="10" fill="#feeacb"/>
+<text x="66" y="1346" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#733800">Before power • The square lower-left pad is adapter pin 1. The diagram assumes display pin 1 aligns with it.</text>
+<text x="66" y="1381" font-family="Arial, sans-serif" font-size="20" font-weight="500" text-anchor="start" fill="#733800">The supplier specifies 31 display contacts. The ribbon-to-adapter mapping has not been fully verified.</text>
+<text x="66" y="1416" font-family="Arial, sans-serif" font-size="20" font-weight="500" text-anchor="start" fill="#733800">In QSPI mode, connect pins 1, 7, 12 and 22–31 to common ground. Pin 10 is VBAT. Keep USB disconnected while wiring.</text>
+<text x="46" y="1468" font-family="Arial, sans-serif" font-size="16" font-weight="500" text-anchor="start" fill="#465f74">Source  /  Tailor Pixels module specification and MIPI + QSPI connection diagram    •    Adapter orientation from your photo</text>
+</svg>

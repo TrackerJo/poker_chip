@@ -10,3 +10,8 @@ bin/
 
 # MacOS file
 .DS_Store
+
+# Private Retro feed images and manifests
+retro-feed-data/
+__pycache__/
+*.pyc

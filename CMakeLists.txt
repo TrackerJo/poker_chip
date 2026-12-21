@@ -27,10 +27,53 @@ add_executable(main
     src/mountains.c
     src/point_counter_icon.c
     src/components.c
+    src/retro_app_ui.c
+    src/retro_feed_ui.c
+    src/retro_feed_files.c
 )
 set_target_properties(main PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"
 )
 target_link_libraries(main PRIVATE lvgl SDL2::SDL2)
+target_compile_definitions(main PRIVATE
+    POKER_CHIP_RETRO_FEED_DIR="${PROJECT_SOURCE_DIR}/retro-feed-data"
+)
 
 add_custom_target(run COMMAND $<TARGET_FILE:main> DEPENDS main VERBATIM)
+
+add_executable(retro_feed
+    src/retro_feed_main.c
+    src/retro_feed_ui.c
+    src/retro_feed_files.c
+)
+set(RETRO_FEED_SIZE "240" CACHE STRING "Retro feed resolution: 240 or 466")
+set_property(CACHE RETRO_FEED_SIZE PROPERTY STRINGS 240 466)
+if(NOT RETRO_FEED_SIZE STREQUAL "240" AND NOT RETRO_FEED_SIZE STREQUAL "466")
+    message(FATAL_ERROR "RETRO_FEED_SIZE must be 240 or 466")
+endif()
+target_compile_definitions(retro_feed PRIVATE RETRO_FEED_SIZE=${RETRO_FEED_SIZE})
+set_target_properties(retro_feed PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"
+)
+target_link_libraries(retro_feed PRIVATE lvgl SDL2::SDL2)
+
+add_executable(retro_feed_test EXCLUDE_FROM_ALL
+    tests/retro_feed_test.c
+    src/retro_feed_ui.c
+    src/retro_feed_files.c
+)
+target_include_directories(retro_feed_test PRIVATE src)
+target_compile_definitions(retro_feed_test PRIVATE RETRO_FEED_SIZE=${RETRO_FEED_SIZE})
+target_link_libraries(retro_feed_test PRIVATE lvgl SDL2::SDL2)
+
+add_executable(retro_app_test EXCLUDE_FROM_ALL
+    tests/retro_app_test.c
+    src/home_ui.c
+    src/components.c
+    src/point_counter_icon.c
+    src/retro_app_ui.c
+    src/retro_feed_ui.c
+    src/retro_feed_files.c
+)
+target_include_directories(retro_app_test PRIVATE src)
+target_link_libraries(retro_app_test PRIVATE lvgl SDL2::SDL2)

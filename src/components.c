@@ -28,7 +28,7 @@ void home_hold_create(HomeHold *hold, lv_obj_t *screen, const UiScreens *screens
     lv_obj_remove_style_all(ring);
     lv_obj_set_scrollable(ring, false);
     lv_obj_set_clickable(ring, false);
-    lv_obj_set_size(ring, DISPLAY_SIZE, DISPLAY_SIZE);
+    lv_obj_set_size(ring, lv_pct(100), lv_pct(100));
     lv_obj_center(ring);
     lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
     set_ring_width(ring, HOME_RING_WIDTH);
@@ -41,11 +41,13 @@ void home_hold_start(HomeHold *hold, lv_indev_t *input)
     if (input == NULL || hold->input != NULL)
         return;
 
+    lv_obj_update_layout(hold->ring);
+    int32_t radius = LV_MIN(lv_obj_get_width(hold->ring), lv_obj_get_height(hold->ring)) / 2;
     lv_anim_t fill;
     lv_anim_init(&fill);
     lv_anim_set_var(&fill, hold->ring);
     lv_anim_set_exec_cb(&fill, set_ring_width);
-    lv_anim_set_values(&fill, HOME_RING_WIDTH, DISPLAY_SIZE / 2);
+    lv_anim_set_values(&fill, HOME_RING_WIDTH, radius);
     lv_anim_set_duration(&fill, HOME_FILL_TIME_MS);
     lv_anim_set_path_cb(&fill, lv_anim_path_linear);
     lv_anim_set_user_data(&fill, hold);
