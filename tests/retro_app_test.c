@@ -98,7 +98,24 @@ int main(int argc, char **argv)
     lv_indev_t *pointer = lv_indev_create();
     lv_indev_set_type(pointer, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(pointer, released_pointer);
-    home_hold_start(&retro.home_hold, pointer);
+    const lv_event_code_t cancel_events[] = {
+        LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_GESTURE, LV_EVENT_SCROLL_BEGIN,
+    };
+    for (size_t i = 0; i < sizeof cancel_events / sizeof cancel_events[0]; i++) {
+        lv_obj_send_event(screens.retro, LV_EVENT_LONG_PRESSED, pointer);
+        assert(retro.home_hold.input == pointer);
+        lv_obj_send_event(screens.retro, cancel_events[i], pointer);
+        assert(retro.home_hold.input == NULL);
+    }
+    lv_obj_send_event(screens.retro, LV_EVENT_LONG_PRESSED, pointer);
+    lv_screen_load(screens.game_select);
+    lv_tick_inc(1100);
+    lv_timer_handler();
+    assert(retro.home_hold.input == NULL);
+    assert(lv_display_get_screen_active(display) == screens.game_select);
+    lv_screen_load(screens.retro);
+
+    lv_obj_send_event(screens.retro, LV_EVENT_LONG_PRESSED, pointer);
     lv_timer_handler();
     lv_tick_inc(1100);
     lv_timer_handler();

@@ -4,7 +4,8 @@
 
 LV_IMAGE_DECLARE(mountains);
 
-enum {
+enum
+{
     WELCOME_DISSOLVE_MS = 420,
     DISSOLVE_TILE_SIZE = 4,
     DISSOLVE_STEPS = 256,
@@ -13,7 +14,8 @@ enum {
     DISSOLVE_IMAGE_BYTES = (DISSOLVE_COLOR_STRIDE + DISSOLVE_ALPHA_STRIDE) * DISPLAY_SIZE,
 };
 
-typedef struct {
+typedef struct
+{
     lv_image_dsc_t image;
     uint8_t *alpha;
     uint8_t pixels[DISSOLVE_IMAGE_BYTES + LV_DRAW_BUF_ALIGN];
@@ -25,13 +27,16 @@ static void dissolve_tiles(void *object, int32_t progress)
     WelcomeDissolve *dissolve = lv_obj_get_user_data(overlay);
 
     uint32_t tile = 0;
-    for (int32_t y = 0; y < DISPLAY_SIZE; y += DISSOLVE_TILE_SIZE) {
-        for (int32_t x = 0; x < DISPLAY_SIZE; x += DISSOLVE_TILE_SIZE) {
+    for (int32_t y = 0; y < DISPLAY_SIZE; y += DISSOLVE_TILE_SIZE)
+    {
+        for (int32_t x = 0; x < DISPLAY_SIZE; x += DISSOLVE_TILE_SIZE)
+        {
             /* Give each tile a fixed reveal threshold so revealed tiles stay clear. */
             uint32_t hash = tile++ * 0x9E3779B9u;
             uint8_t threshold = (uint8_t)(hash ^ (hash >> 16));
             uint8_t opacity = threshold < progress ? LV_OPA_TRANSP : LV_OPA_COVER;
-            for (int32_t row = y; row < y + DISSOLVE_TILE_SIZE; row++) {
+            for (int32_t row = y; row < y + DISSOLVE_TILE_SIZE; row++)
+            {
                 memset(dissolve->alpha + row * DISSOLVE_ALPHA_STRIDE + x, opacity,
                        DISSOLVE_TILE_SIZE);
             }
@@ -50,18 +55,21 @@ bool welcome_ui_dissolve_to(lv_obj_t *destination, uint32_t duration_ms)
 {
     lv_display_t *display = lv_obj_get_display(destination);
     lv_obj_t *welcome = lv_display_get_screen_active(display);
-    if (welcome == destination) return false;
+    if (welcome == destination)
+        return false;
 
     /* The temporary snapshot is larger than the simulator's LVGL heap. */
     WelcomeDissolve *dissolve = malloc(sizeof *dissolve);
-    if (dissolve == NULL) return false;
+    if (dissolve == NULL)
+        return false;
 
     lv_draw_buf_t snapshot;
     if (lv_draw_buf_init(&snapshot, DISPLAY_SIZE, DISPLAY_SIZE, LV_COLOR_FORMAT_RGB565,
                          DISSOLVE_COLOR_STRIDE, dissolve->pixels, sizeof dissolve->pixels) != LV_RESULT_OK ||
         lv_snapshot_take_to_draw_buf(welcome, LV_COLOR_FORMAT_RGB565, &snapshot) != LV_RESULT_OK ||
         snapshot.header.w != DISPLAY_SIZE || snapshot.header.h != DISPLAY_SIZE ||
-        snapshot.header.stride != DISSOLVE_COLOR_STRIDE) {
+        snapshot.header.stride != DISSOLVE_COLOR_STRIDE)
+    {
         free(dissolve);
         return false;
     }
@@ -94,7 +102,8 @@ bool welcome_ui_dissolve_to(lv_obj_t *destination, uint32_t duration_ms)
     lv_anim_set_duration(&animation, duration_ms);
     lv_anim_set_path_cb(&animation, lv_anim_path_linear);
     lv_anim_set_completed_cb(&animation, lv_obj_delete_anim_completed_cb);
-    if (lv_anim_start(&animation) == NULL) {
+    if (lv_anim_start(&animation) == NULL)
+    {
         lv_obj_delete(overlay);
         return false;
     }
@@ -126,9 +135,9 @@ void welcome_ui_create(UiScreens *screens)
     lv_obj_set_size(face, DISPLAY_SIZE, DISPLAY_SIZE);
     lv_obj_center(face);
     lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(face, lv_color_hex(0x729adb), 0);
+    lv_obj_set_style_bg_color(face, lv_color_hex(BACKGROUND), 0);
     lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
-    lv_obj_add_event_cb(face, open_home_screen, LV_EVENT_CLICKED,screens);
+    lv_obj_add_event_cb(face, open_home_screen, LV_EVENT_CLICKED, screens);
 
     lv_obj_t *image = lv_image_create(face);
     lv_image_set_src(image, &mountains);
@@ -142,7 +151,7 @@ void welcome_ui_create(UiScreens *screens)
     // lv_obj_center(ring);
     // lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
     // lv_obj_set_style_border_width(ring, 10, 0);
-    // lv_obj_set_style_border_color(ring, lv_color_hex(0x5084df), 0);
+    // lv_obj_set_style_border_color(ring, lv_color_hex(DARK_BLUE), 0);
 
     lv_obj_t *hello = lv_label_create(face);
     lv_obj_set_width(hello, 180);

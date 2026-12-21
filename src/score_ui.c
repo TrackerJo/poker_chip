@@ -91,7 +91,8 @@ static bool pinochle_needs_bid(const GameState *game)
     if (game->settings == NULL || game->settings->kind != PINOCHLE)
         return false;
 
-    for (size_t player = 0; player < game->player_count; player++) {
+    for (size_t player = 0; player < game->player_count; player++)
+    {
         int winner;
         if (game_get_field(game, player, PINOCHLE_WINNER, &winner) && winner == 1)
             return false;
@@ -116,7 +117,8 @@ static void score_ui_refresh(ScoreUi *ui)
             lv_obj_t *tab = lv_obj_get_child(ui->field_tabs, (int32_t)field);
             bool visible = field < game->settings->score_field_count &&
                            !game->settings->score_fields[field].hidden;
-            if (game->settings->kind == PINOCHLE) {
+            if (game->settings->kind == PINOCHLE)
+            {
                 if (field == PINOCHLE_BID)
                     visible = needs_bid;
                 else if (field == PINOCHLE_POINTS)
@@ -171,7 +173,7 @@ static void create_field_tabs(ScoreUi *ui)
     lv_obj_set_style_pad_all(ui->field_tabs, 3, 0);
     lv_obj_set_style_pad_column(ui->field_tabs, 2, 0);
     lv_obj_set_style_radius(ui->field_tabs, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(ui->field_tabs, lv_color_hex(0x355B91), 0);
+    lv_obj_set_style_bg_color(ui->field_tabs, lv_color_hex(DARK_BLUE), 0);
     lv_obj_set_style_bg_opa(ui->field_tabs, LV_OPA_COVER, 0);
     lv_obj_set_flex_flow(ui->field_tabs, LV_FLEX_FLOW_ROW);
     lv_obj_align(ui->field_tabs, LV_ALIGN_CENTER, 0, -67);
@@ -185,8 +187,7 @@ static void create_field_tabs(ScoreUi *ui)
         lv_obj_set_flex_grow(tab, 1);
         lv_obj_set_style_radius(tab, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_bg_color(tab, lv_color_hex(0xE8F0FF), 0);
-        lv_obj_set_style_bg_opa(tab, LV_OPA_30, LV_STATE_PRESSED);
-        lv_obj_set_style_bg_opa(tab, LV_OPA_COVER, LV_STATE_CHECKED);
+        lv_obj_set_style_bg_opa(tab, LV_OPA_COVER, 0);
 
         lv_obj_t *label = lv_obj_get_child(tab, 0);
         lv_obj_set_width(label, lv_pct(100));
@@ -211,12 +212,14 @@ static void set_pinochle_bid(ScoreUi *ui)
 {
     GameState *game = ui->game;
     int bid;
-    if (!game_get_field(game, game->active_player, PINOCHLE_BID, &bid)) {
+    if (!game_get_field(game, game->active_player, PINOCHLE_BID, &bid))
+    {
         show_hand_status(ui, "Enter a value");
         return;
     }
 
-    for (size_t player = 0; player < game->player_count; player++) {
+    for (size_t player = 0; player < game->player_count; player++)
+    {
         bool winner = player == game->active_player;
         game_set_field(game, player, PINOCHLE_WINNER, winner);
         int other_bid;
@@ -234,7 +237,8 @@ static void hand_action_clicked(lv_event_t *event)
     if (ui->hand_status_timer != NULL)
         return;
 
-    if (pinochle_needs_bid(ui->game)) {
+    if (pinochle_needs_bid(ui->game))
+    {
         set_pinochle_bid(ui);
         return;
     }
@@ -242,31 +246,30 @@ static void hand_action_clicked(lv_event_t *event)
     size_t missing_player, missing_field;
     switch (game_finish_hand(ui->game, &missing_player, &missing_field))
     {
-        case FINISH_HAND_OK:
-            ui->active_field = 0;
-            score_ui_refresh(ui);
-            show_hand_status(ui, "Hand saved");
-            break;
-        case FINISH_HAND_MISSING_FIELD:
-            ui->game->active_player = missing_player;
-            ui->active_field = missing_field;
-            score_ui_refresh(ui);
-            show_hand_status(ui, ui->game->settings->score_fields[missing_field].min_value == 0
-                                    ? "Enter a value (- for 0)"
-                                    : "Enter a value");
-            break;
-        case FINISH_HAND_SCORE_OUT_OF_RANGE:
-            show_hand_status(ui, "Total out of range");
-            break;
-        case FINISH_HAND_NO_MEMORY:
-            show_hand_status(ui, "Out of memory");
-            break;
-        case FINISH_HAND_UNAVAILABLE:
-            show_hand_status(ui, "No hand to finish");
-            break;
+    case FINISH_HAND_OK:
+        ui->active_field = 0;
+        score_ui_refresh(ui);
+        show_hand_status(ui, "Hand saved");
+        break;
+    case FINISH_HAND_MISSING_FIELD:
+        ui->game->active_player = missing_player;
+        ui->active_field = missing_field;
+        score_ui_refresh(ui);
+        show_hand_status(ui, ui->game->settings->score_fields[missing_field].min_value == 0
+                                 ? "Enter a value (- for 0)"
+                                 : "Enter a value");
+        break;
+    case FINISH_HAND_SCORE_OUT_OF_RANGE:
+        show_hand_status(ui, "Total out of range");
+        break;
+    case FINISH_HAND_NO_MEMORY:
+        show_hand_status(ui, "Out of memory");
+        break;
+    case FINISH_HAND_UNAVAILABLE:
+        show_hand_status(ui, "No hand to finish");
+        break;
     }
 }
-
 
 static void show_score_view(ScoreUi *ui)
 {
@@ -376,7 +379,7 @@ static void open_leaderboard_view(lv_event_t *event)
         lv_obj_set_scrollable(row, false);
         lv_obj_set_size(row, lv_pct(100), 32);
         lv_obj_set_style_radius(row, 6, 0);
-        lv_obj_set_style_bg_color(row, lv_color_hex(0xDCE9FF), 0);
+        lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
         lv_obj_set_user_data(row, player);
         lv_obj_add_event_cb(row, select_player, LV_EVENT_CLICKED, ui);
@@ -385,13 +388,13 @@ static void open_leaderboard_view(lv_event_t *event)
         lv_label_set_text(name, player->name);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_width(name, 114);
-        lv_obj_set_style_text_color(name, lv_color_hex(0x12274A), 0);
+        lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
 
         lv_obj_t *score = lv_label_create(row);
         lv_label_set_text_fmt(score, "%d", player->score);
         lv_label_set_long_mode(score, LV_LABEL_LONG_MODE_DOTS);
-        lv_obj_set_style_text_color(score, lv_color_hex(0x12274A), 0);
+        lv_obj_set_style_text_color(score, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_set_width(score, LV_SIZE_CONTENT);
         lv_obj_align(score, LV_ALIGN_RIGHT_MID, -8, 0);
     }
@@ -562,10 +565,10 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_size(face, lv_pct(100), lv_pct(100));
     lv_obj_center(face);
     lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(face, lv_color_hex(0x729ADB), 0);
+    lv_obj_set_style_bg_color(face, lv_color_hex(BACKGROUND), 0);
     lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(face, 10, 0);
-    lv_obj_set_style_border_color(face, lv_color_hex(0x5084DF), 0);
+    lv_obj_set_style_border_color(face, lv_color_hex(RING), 0);
 
     ui->score_view = create_view(screen);
     lv_obj_set_clickable(ui->score_view, true);
@@ -610,7 +613,7 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
                                              plus_icon_held_ended, ui);
 
     ui->added_label = lv_label_create(ui->score_view);
-    lv_obj_set_style_text_color(ui->added_label, lv_color_hex(0x12274A), 0);
+    lv_obj_set_style_text_color(ui->added_label, lv_color_hex(DARK_BLUE_TEXT), 0);
     lv_obj_set_style_bg_color(ui->added_label, lv_color_hex(0xDCE9FF), 0);
     lv_obj_set_style_bg_opa(ui->added_label, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(ui->added_label, LV_RADIUS_CIRCLE, 0);
@@ -629,19 +632,16 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(ui->action_row, 8, 0);
 
-
     ui->leaderboard_icon = create_icon_button(
         ui->action_row, "\xEE\x80\x80", open_leaderboard_view, ui);
     lv_obj_set_style_text_font(lv_obj_get_child(ui->leaderboard_icon, 0), &scoreboard_podium_24, 0);
     style_round_control(ui->leaderboard_icon);
 
-
     ui->finish_hand_button = create_button(ui->action_row, "Finish Hand", hand_action_clicked, ui);
     lv_obj_set_size(ui->finish_hand_button, 112, ROUND_CONTROL_SIZE);
     lv_obj_set_gesture_bubble(ui->finish_hand_button, false);
     lv_obj_set_style_radius(ui->finish_hand_button, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(ui->finish_hand_button, lv_color_hex(0x152E52), 0);
-    lv_obj_set_style_bg_color(ui->finish_hand_button, lv_color_hex(0x234774), LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(ui->finish_hand_button, lv_color_hex(DARK_BLUE), 0);
     lv_obj_set_style_shadow_width(ui->finish_hand_button, 0, 0);
 
     create_leaderboard_view(screen, ui);

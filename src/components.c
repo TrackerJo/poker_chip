@@ -1,6 +1,10 @@
 #include "components.h"
 
-enum { HOME_RING_WIDTH = 10, HOME_FILL_TIME_MS = 1000 };
+enum
+{
+    HOME_RING_WIDTH = 10,
+    HOME_FILL_TIME_MS = 1000
+};
 
 static void set_ring_width(void *ring, int32_t width)
 {
@@ -32,8 +36,8 @@ void home_hold_create(HomeHold *hold, lv_obj_t *screen, const UiScreens *screens
     lv_obj_center(ring);
     lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
     set_ring_width(ring, HOME_RING_WIDTH);
-    lv_obj_set_style_border_color(ring, lv_color_hex(0x5084DF), 0);
-    *hold = (HomeHold){ .screens = screens, .ring = ring };
+    lv_obj_set_style_border_color(ring, lv_color_hex(RING), 0);
+    *hold = (HomeHold){.screens = screens, .ring = ring};
 }
 
 void home_hold_start(HomeHold *hold, lv_indev_t *input)
@@ -58,35 +62,48 @@ void home_hold_start(HomeHold *hold, lv_indev_t *input)
 
 void home_hold_cancel(HomeHold *hold)
 {
-    if (hold->input != NULL) {
+    if (hold->input != NULL)
+    {
         lv_anim_delete(hold->ring, set_ring_width);
         hold->input = NULL;
     }
     set_ring_width(hold->ring, HOME_RING_WIDTH);
 }
 
-void create_round_screen_background(lv_obj_t *screen)
+static void home_hold_started(lv_event_t *event)
+{
+    home_hold_start(lv_event_get_user_data(event), lv_event_get_indev(event));
+}
+
+static void home_hold_cancelled(lv_event_t *event)
+{
+    home_hold_cancel(lv_event_get_user_data(event));
+}
+
+void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens)
+{
+    lv_obj_t *screen = lv_obj_get_screen(target);
+    home_hold_create(hold, screen, screens);
+    lv_obj_add_event_cb(target, home_hold_started, LV_EVENT_LONG_PRESSED, hold);
+    lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_RELEASED, hold);
+    lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_PRESS_LOST, hold);
+    lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_GESTURE, hold);
+    lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_SCROLL_BEGIN, hold);
+    lv_obj_add_event_cb(screen, home_hold_cancelled, LV_EVENT_SCREEN_UNLOAD_START, hold);
+}
+
+lv_obj_t *create_round_screen_background(lv_obj_t *screen)
 {
     lv_obj_remove_style_all(screen);
     lv_obj_set_scrollable(screen, false);
     lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
 
-    lv_obj_t *face = lv_obj_create(screen);
-    lv_obj_remove_style_all(face);
-    lv_obj_set_scrollable(face, false);
-    lv_obj_set_clickable(face, false);
-    lv_obj_set_size(face, DISPLAY_SIZE, DISPLAY_SIZE);
-    lv_obj_center(face);
-    lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(face, lv_color_hex(0x729adb), 0);
-    lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(face, HOME_RING_WIDTH, 0);
-    lv_obj_set_style_border_color(face, lv_color_hex(0x5084df), 0);
+    return create_face(screen);
 }
 
 lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
-                         lv_event_cb_t callback, void *data)
+                          lv_event_cb_t callback, void *data)
 {
     lv_obj_t *tile = lv_button_create(parent);
     lv_obj_remove_style_all(tile);
@@ -104,7 +121,7 @@ lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
 }
 
 lv_obj_t *create_icon_button_with_color(lv_obj_t *parent, const char *icon,
-                             lv_event_cb_t callback, void *data, lv_color_t color)
+                                        lv_event_cb_t callback, void *data, lv_color_t color)
 {
     lv_obj_t *button = lv_button_create(parent);
     lv_obj_remove_style_all(button);
@@ -125,7 +142,7 @@ lv_obj_t *create_icon_button(lv_obj_t *parent, const char *icon,
 }
 
 lv_obj_t *create_button_with_color(lv_obj_t *parent, const char *text,
-                             lv_event_cb_t callback, void *data, lv_color_t color)
+                                   lv_event_cb_t callback, void *data, lv_color_t color)
 {
     lv_obj_t *button = lv_button_create(parent);
     lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, data);
@@ -138,10 +155,10 @@ lv_obj_t *create_button_with_color(lv_obj_t *parent, const char *text,
 }
 
 lv_obj_t *create_button(lv_obj_t *parent, const char *text,
-                             lv_event_cb_t callback, void *data)
+                        lv_event_cb_t callback, void *data)
 {
     return create_button_with_color(parent, text, callback, data,
-                                         lv_color_white());
+                                    lv_color_white());
 }
 
 lv_obj_t *create_label(lv_obj_t *parent, const char *text)
@@ -156,4 +173,22 @@ lv_obj_t *create_label(lv_obj_t *parent, const char *text)
     lv_obj_set_style_text_color(label, lv_color_hex(0xFFFFFF), 0);
     lv_obj_set_style_text_letter_space(label, 2, 0);
     return label;
+}
+
+lv_obj_t *create_face(lv_obj_t *screen)
+{
+    lv_obj_t *face = lv_obj_create(screen);
+    lv_obj_remove_style_all(face);
+    lv_obj_set_scrollable(face, false);
+    lv_obj_set_clickable(face, true);
+    lv_obj_set_adv_hittest(face, true);
+    lv_obj_set_gesture_bubble(face, false);
+    lv_obj_set_size(face, lv_pct(100), lv_pct(100));
+    lv_obj_center(face);
+    lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(face, lv_color_hex(BACKGROUND), 0);
+    lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(face, 10, 0);
+    lv_obj_set_style_border_color(face, lv_color_hex(RING), 0);
+    return face;
 }

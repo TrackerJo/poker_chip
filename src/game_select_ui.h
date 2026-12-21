@@ -3,6 +3,7 @@
 
 #include "score_ui.h"
 
+HomeHold home_hold;
 void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *score_ui);
 
 #endif

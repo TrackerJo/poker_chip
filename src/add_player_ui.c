@@ -1,17 +1,24 @@
 #include "add_player_ui.h"
 #include <string.h>
 
-static const struct {
+static const struct
+{
     const char *label;
     const char *letters;
 } name_groups[NAME_KEY_COUNT] = {
-    { "A-D", "ABCD" },
-    { "E-H", "EFGH" },
-    { "I-L", "IJKL" },
-    { "M-P", "MNOP" },
-    { "Q-T", "QRST" },
-    { "U-Z", "UVWXYZ" },
+    {"A-D", "ABCD"},
+    {"E-H", "EFGH"},
+    {"I-L", "IJKL"},
+    {"M-P", "MNOP"},
+    {"Q-T", "QRST"},
+    {"U-Z", "UVWXYZ"},
 };
+
+static void open_game_select(lv_event_t *event)
+{
+    const UiScreens *screens = lv_event_get_user_data(event);
+    screens->open_screen(screens->game_select, 0);
+}
 
 static void show_name_keys(AddPlayerUi *ui, const char *letters)
 {
@@ -22,7 +29,8 @@ static void show_name_keys(AddPlayerUi *ui, const char *letters)
     lv_obj_update_layout(keypad);
     int32_t column_spacing = lv_obj_get_width(keypad) * 61 / 176;
     int32_t row_spacing = lv_obj_get_height(keypad) * 44 / 84;
-    for (size_t i = 0; i < NAME_KEY_COUNT; i++) {
+    for (size_t i = 0; i < NAME_KEY_COUNT; i++)
+    {
         lv_obj_t *key = ui->name_keys[i];
         lv_obj_set_hidden(key, i >= count);
         if (i >= count)
@@ -47,9 +55,12 @@ static void name_key_clicked(lv_event_t *event)
 {
     AddPlayerUi *ui = lv_event_get_user_data(event);
     size_t key = (size_t)lv_obj_get_index(lv_event_get_current_target_obj(event));
-    if (ui->name_key_group == NULL) {
+    if (ui->name_key_group == NULL)
+    {
         show_name_keys(ui, name_groups[key].letters);
-    } else {
+    }
+    else
+    {
         lv_textarea_add_char(ui->name_input, ui->name_key_group[key]);
         show_name_keys(ui, NULL);
     }
@@ -73,23 +84,32 @@ static void name_delete_clicked(lv_event_t *event)
 static void show_player_count(AddPlayerUi *ui)
 {
     lv_label_set_text_fmt(ui->status, "Players %u/%u",
-                         (unsigned)ui->game->player_count, (unsigned)ui->game->settings->max_players);
+                          (unsigned)ui->game->player_count, (unsigned)ui->game->settings->max_players);
 }
 
-static void refresh_actions(AddPlayerUi *ui) {
-    if (ui->game == NULL) return;
-    if (ui->game->player_count == 0) {
+static void refresh_actions(AddPlayerUi *ui)
+{
+    if (ui->game == NULL)
+        return;
+    if (ui->game->player_count == 0)
+    {
         lv_obj_set_hidden(ui->edit_icon, true);
         lv_obj_set_hidden(ui->play_icon, true);
-    } else {
+    }
+    else
+    {
         lv_obj_set_hidden(ui->edit_icon, false);
         lv_obj_set_hidden(ui->play_icon, false);
     }
-    if (ui->game->settings == NULL) return;
+    if (ui->game->settings == NULL)
+        return;
 
-    if (ui->game->player_count == ui->game->settings->max_players) {
+    if (ui->game->player_count == ui->game->settings->max_players)
+    {
         lv_obj_set_hidden(ui->add_icon, true);
-    } else {
+    }
+    else
+    {
         lv_obj_set_hidden(ui->add_icon, false);
     }
 }
@@ -106,13 +126,15 @@ static void show_name_entry(AddPlayerUi *ui)
 
 static bool add_entered_player(AddPlayerUi *ui)
 {
-    if (ui->game->player_count >= ui->game->settings->max_players) {
+    if (ui->game->player_count >= ui->game->settings->max_players)
+    {
         lv_label_set_text(ui->status, "Roster full");
         return false;
     }
 
     const char *name = lv_textarea_get_text(ui->name_input);
-    if (!game_add_player(ui->game, name, 0)) {
+    if (!game_add_player(ui->game, name, 0))
+    {
         lv_label_set_text(ui->status, "Name required");
         return false;
     }
@@ -136,25 +158,14 @@ static void add_player_screen_loading(lv_event_t *event)
     show_name_entry(ui);
 }
 
-static void add_player_hold_started(lv_event_t *event)
-{
-    AddPlayerUi *ui = lv_event_get_user_data(event);
-    home_hold_start(&ui->home_hold, lv_event_get_indev(event));
-}
-
-static void add_player_hold_cancelled(lv_event_t *event)
-{
-    AddPlayerUi *ui = lv_event_get_user_data(event);
-    home_hold_cancel(&ui->home_hold);
-}
-
 static void start_scoring(lv_event_t *event)
 {
     AddPlayerUi *ui = lv_event_get_user_data(event);
     const char *name = lv_textarea_get_text(ui->name_input);
     bool has_room = ui->game->player_count < ui->game->settings->max_players;
     if ((ui->game->player_count == 0 || (has_room && name[0] != '\0')) &&
-        !add_entered_player(ui)) {
+        !add_entered_player(ui))
+    {
         return;
     }
 
@@ -162,7 +173,7 @@ static void start_scoring(lv_event_t *event)
 }
 
 static lv_obj_t *create_action(lv_obj_t *view, const char *icon, int32_t x,
-                          lv_event_cb_t callback, AddPlayerUi *ui)
+                               lv_event_cb_t callback, AddPlayerUi *ui)
 {
     lv_obj_t *button = create_icon_button(view, icon, callback, ui);
     lv_obj_set_size(button, 44, 28);
@@ -174,7 +185,7 @@ static void show_empty_roster(AddPlayerUi *ui)
 {
     lv_obj_t *label = lv_label_create(ui->roster_list);
     lv_label_set_text(label, "No players yet");
-    lv_obj_set_style_text_color(label, lv_color_hex(0x12274A), 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(DARK_BLUE_TEXT), 0);
 }
 
 static void remove_player_clicked(lv_event_t *event)
@@ -185,7 +196,8 @@ static void remove_player_clicked(lv_event_t *event)
     size_t index = (size_t)lv_obj_get_index(row);
     game_remove_player(ui->game, ui->game->players[index].id);
     lv_obj_delete(row);
-    if (ui->game->player_count == 0) {
+    if (ui->game->player_count == 0)
+    {
         show_empty_roster(ui);
     }
 
@@ -198,28 +210,30 @@ static void open_roster(lv_event_t *event)
     lv_obj_set_hidden(ui->name_view, true);
     lv_obj_set_hidden(ui->roster_view, false);
 
-    if (ui->game->player_count == 0) {
+    if (ui->game->player_count == 0)
+    {
         show_empty_roster(ui);
     }
-    for (size_t index = 0; index < ui->game->player_count; index++) {
+    for (size_t index = 0; index < ui->game->player_count; index++)
+    {
         lv_obj_t *row = lv_obj_create(ui->roster_list);
         lv_obj_remove_style_all(row);
         lv_obj_set_clickable(row, false);
         lv_obj_set_scrollable(row, false);
         lv_obj_set_size(row, lv_pct(100), 32);
         lv_obj_set_style_radius(row, 6, 0);
-        lv_obj_set_style_bg_color(row, lv_color_hex(0xDCE9FF), 0);
+        lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
 
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, ui->game->players[index].name);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_width(name, 114);
-        lv_obj_set_style_text_color(name, lv_color_hex(0x12274A), 0);
+        lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
 
         lv_obj_t *remove = create_icon_button_with_color(row, LV_SYMBOL_TRASH, remove_player_clicked, ui,
-                                             lv_color_hex(0x12274A));
+                                                         lv_color_hex(DARK_BLUE_TEXT));
         lv_obj_set_size(remove, 40, 32);
         lv_obj_align(remove, LV_ALIGN_RIGHT_MID, 0, 0);
     }
@@ -254,7 +268,7 @@ static void create_roster_view(lv_obj_t *screen, AddPlayerUi *ui)
     lv_obj_align(ui->roster_list, LV_ALIGN_CENTER, 0, -5);
     lv_obj_set_flex_flow(ui->roster_list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui->roster_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
-                         LV_FLEX_ALIGN_CENTER);
+                          LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(ui->roster_list, 4, 0);
     lv_obj_set_scroll_dir(ui->roster_list, LV_DIR_VER);
 
@@ -280,7 +294,7 @@ static lv_obj_t *create_name_key(lv_obj_t *parent, const char *text,
     lv_obj_set_style_bg_color(key, lv_color_hex(0xBFD4F5), LV_STATE_PRESSED);
     lv_obj_t *label = lv_label_create(key);
     lv_label_set_text(label, text);
-    lv_obj_set_style_text_color(label, lv_color_hex(0x12274A), 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(DARK_BLUE_TEXT), 0);
     lv_obj_set_style_text_font(label, font, 0);
     lv_obj_center(label);
     return key;
@@ -298,7 +312,8 @@ static void create_name_keyboard(AddPlayerUi *ui, int32_t diameter)
     lv_obj_set_size(keypad, name_layout_size(diameter, 176), name_layout_size(diameter, 84));
     lv_obj_align(keypad, LV_ALIGN_CENTER, 0, 0);
 
-    for (size_t i = 0; i < NAME_KEY_COUNT; i++) {
+    for (size_t i = 0; i < NAME_KEY_COUNT; i++)
+    {
         lv_obj_t *key = create_name_key(keypad, "", key_font);
         lv_obj_add_event_cb(key, name_key_clicked, LV_EVENT_CLICKED, ui);
         lv_obj_set_size(key, name_layout_size(diameter, 54), name_layout_size(diameter, 40));
@@ -324,7 +339,7 @@ static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen, int32_t diameter
     ui->name_view = create_view(screen);
     ui->status = create_label(ui->name_view, "");
     lv_obj_set_style_text_font(ui->status, ui_font, 0);
-    lv_obj_set_style_text_color(ui->status, lv_color_hex(0x12274A), 0);
+    lv_obj_set_style_text_color(ui->status, lv_color_hex(DARK_BLUE_TEXT), 0);
     lv_obj_set_style_text_letter_space(ui->status, 0, 0);
     lv_obj_align(ui->status, LV_ALIGN_CENTER, 0, name_layout_size(diameter, -86));
 
@@ -348,14 +363,16 @@ static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen, int32_t diameter
 
     create_name_keyboard(ui, diameter);
 
+    ui->back_icon = create_action(ui->name_view, LV_SYMBOL_LEFT, 0, open_game_select, ui);
     ui->add_icon = create_action(ui->name_view, LV_SYMBOL_PLUS, 0, add_player_clicked, ui);
     ui->edit_icon = create_action(ui->name_view, LV_SYMBOL_EDIT, 0, open_roster, ui);
     ui->play_icon = create_action(ui->name_view, LV_SYMBOL_PLAY, 0, start_scoring, ui);
-    lv_obj_t *actions[] = { ui->add_icon, ui->edit_icon, ui->play_icon };
-    for (size_t i = 0; i < sizeof actions / sizeof actions[0]; i++) {
+    lv_obj_t *actions[] = {ui->back_icon, ui->add_icon, ui->edit_icon, ui->play_icon};
+    for (size_t i = 0; i < sizeof actions / sizeof actions[0]; i++)
+    {
         lv_obj_t *button = actions[i];
         lv_obj_set_size(button, name_layout_size(diameter, 35), name_layout_size(diameter, 28));
-        lv_obj_align(button, LV_ALIGN_CENTER, name_layout_size(diameter, ((int32_t)i - 1) * 39),
+        lv_obj_align(button, LV_ALIGN_CENTER, -16 + name_layout_size(diameter, ((int32_t)i - 1) * 28),
                      name_layout_size(diameter, 86));
         lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_text_font(lv_obj_get_child(button, 0), ui_font, 0);
@@ -367,24 +384,7 @@ void add_player_ui_create(AddPlayerUi *ui, const UiScreens *screens)
 {
     ui->screens = screens;
     lv_obj_t *screen = screens->add_player;
-    lv_obj_remove_style_all(screen);
-    lv_obj_set_scrollable(screen, false);
-    lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
-
-    lv_obj_t *face = lv_obj_create(screen);
-    lv_obj_remove_style_all(face);
-    lv_obj_set_scrollable(face, false);
-    lv_obj_set_clickable(face, true);
-    lv_obj_set_adv_hittest(face, true);
-    lv_obj_set_gesture_bubble(face, false);
-    lv_obj_set_size(face, lv_pct(100), lv_pct(100));
-    lv_obj_center(face);
-    lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(face, lv_color_hex(0x729ADB), 0);
-    lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(face, 10, 0);
-    lv_obj_set_style_border_color(face, lv_color_hex(0x5084DF), 0);
+    lv_obj_t *face = create_round_screen_background(screen);
 
     lv_display_t *display = lv_obj_get_display(screen);
     int32_t diameter = LV_MIN(lv_display_get_horizontal_resolution(display),
@@ -392,11 +392,6 @@ void add_player_ui_create(AddPlayerUi *ui, const UiScreens *screens)
     create_name_view(ui, screen, diameter);
 
     create_roster_view(screen, ui);
-    home_hold_create(&ui->home_hold, screen, screens);
-    lv_obj_add_event_cb(face, add_player_hold_started, LV_EVENT_LONG_PRESSED, ui);
-    lv_obj_add_event_cb(face, add_player_hold_cancelled, LV_EVENT_RELEASED, ui);
-    lv_obj_add_event_cb(face, add_player_hold_cancelled, LV_EVENT_PRESS_LOST, ui);
-    lv_obj_add_event_cb(face, add_player_hold_cancelled, LV_EVENT_GESTURE, ui);
+    home_hold_attach(&ui->home_hold, face, screens);
     lv_obj_add_event_cb(screen, add_player_screen_loading, LV_EVENT_SCREEN_LOAD_START, ui);
-    lv_obj_add_event_cb(screen, add_player_hold_cancelled, LV_EVENT_SCREEN_UNLOAD_START, ui);
 }

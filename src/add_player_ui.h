@@ -18,6 +18,7 @@ typedef struct {
     lv_obj_t *space_key;
     lv_obj_t *roster_view;
     lv_obj_t *roster_list;
+    lv_obj_t *back_icon;
     lv_obj_t *add_icon;
     lv_obj_t *edit_icon;
     lv_obj_t *play_icon;
