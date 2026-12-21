@@ -25,7 +25,7 @@ add_executable(main
     src/game_state.c
     src/welcome_ui.c
     src/mountains.c
-    src/point_counter_icon.c
+    src/app_icons.c
     src/components.c
     src/retro_app_ui.c
     src/retro_feed_ui.c
@@ -70,7 +70,7 @@ add_executable(retro_app_test EXCLUDE_FROM_ALL
     tests/retro_app_test.c
     src/home_ui.c
     src/components.c
-    src/point_counter_icon.c
+    src/app_icons.c
     src/retro_app_ui.c
     src/retro_feed_ui.c
     src/retro_feed_files.c
