@@ -120,8 +120,8 @@ lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
     return tile;
 }
 
-lv_obj_t *create_icon_button_with_color(lv_obj_t *parent, const char *icon,
-                                        lv_event_cb_t callback, void *data, lv_color_t color)
+lv_obj_t *create_custom_icon_button(lv_obj_t *parent, const char *icon,
+                                    lv_event_cb_t callback, void *data, lv_color_t color, BUTTON_SIZE size)
 {
     lv_obj_t *button = lv_button_create(parent);
     lv_obj_remove_style_all(button);
@@ -131,14 +131,26 @@ lv_obj_t *create_icon_button_with_color(lv_obj_t *parent, const char *icon,
     lv_label_set_text(label, icon);
     lv_obj_set_style_text_color(label, color, 0);
     lv_obj_center(label);
+
+    if (size == MEDIUM)
+    {
+        lv_obj_set_size(button, ICON_BUTTON_MEDIUM_SIZE, ICON_BUTTON_MEDIUM_SIZE);
+        lv_obj_set_style_text_font(label, &lv_font_montserrat_20, 0);
+    }
+    else if (size == LARGE)
+    {
+        lv_obj_set_size(button, 56, 56);
+
+        lv_obj_set_style_text_font(label, &lv_font_montserrat_32, 0);
+    }
     return button;
 }
 
 lv_obj_t *create_icon_button(lv_obj_t *parent, const char *icon,
-                             lv_event_cb_t callback, void *data)
+                             lv_event_cb_t callback, void *data, BUTTON_SIZE size)
 {
-    return create_icon_button_with_color(parent, icon, callback, data,
-                                         lv_color_white());
+    return create_custom_icon_button(parent, icon, callback, data,
+                                     lv_color_white(), size);
 }
 
 lv_obj_t *create_button_with_color(lv_obj_t *parent, const char *text,
@@ -191,4 +203,14 @@ lv_obj_t *create_face(lv_obj_t *screen)
     lv_obj_set_style_border_width(face, 10, 0);
     lv_obj_set_style_border_color(face, lv_color_hex(RING), 0);
     return face;
+}
+
+lv_obj_t *create_view(lv_obj_t *screen)
+{
+    lv_obj_t *view = lv_obj_create(screen);
+    lv_obj_remove_style_all(view);
+    lv_obj_set_size(view, lv_pct(100), lv_pct(100));
+    lv_obj_set_clickable(view, false);
+    lv_obj_set_scrollable(view, false);
+    return view;
 }

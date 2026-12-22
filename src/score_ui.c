@@ -181,7 +181,7 @@ static void create_field_tabs(ScoreUi *ui)
     /* Keep each tab's child index equal to its score field index. */
     for (size_t field = 0; field < MAX_SCORE_FIELDS; field++)
     {
-        lv_obj_t *tab = create_icon_button(ui->field_tabs, "", select_score_field, ui);
+        lv_obj_t *tab = create_icon_button(ui->field_tabs, "", select_score_field, ui, REGULAR);
         lv_obj_set_gesture_bubble(tab, false);
         lv_obj_set_height(tab, lv_pct(100));
         lv_obj_set_flex_grow(tab, 1);
@@ -290,19 +290,9 @@ static void score_screen_loading(lv_event_t *event)
 static void create_action(lv_obj_t *view, const char *icon, int32_t x,
                           lv_event_cb_t callback, ScoreUi *ui)
 {
-    lv_obj_t *button = create_icon_button(view, icon, callback, ui);
+    lv_obj_t *button = create_icon_button(view, icon, callback, ui, REGULAR);
     lv_obj_set_size(button, 44, 28);
     lv_obj_align(button, LV_ALIGN_CENTER, x, 69);
-}
-
-static lv_obj_t *create_view(lv_obj_t *screen)
-{
-    lv_obj_t *view = lv_obj_create(screen);
-    lv_obj_remove_style_all(view);
-    lv_obj_set_size(view, lv_pct(100), lv_pct(100));
-    lv_obj_set_clickable(view, false);
-    lv_obj_set_scrollable(view, false);
-    return view;
 }
 
 static void close_leaderboard_view(lv_event_t *event)
@@ -452,13 +442,13 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_set_style_pad_column(red_row, 8, 0);
     lv_obj_align(red_row, LV_ALIGN_CENTER, 0, -26);
 
-    lv_obj_t *hearts = create_icon_button_with_color(
-        red_row, "♥", select_trump_suit, ui, lv_color_hex(0xD32F2F));
+    lv_obj_t *hearts = create_custom_icon_button(
+        red_row, "♥", select_trump_suit, ui, lv_color_hex(0xD32F2F), REGULAR);
     lv_obj_set_style_text_font(hearts, &card_suits_48, LV_PART_MAIN);
     lv_obj_set_size(hearts, 48, 48);
 
-    lv_obj_t *diamonds = create_icon_button_with_color(
-        red_row, "♦", select_trump_suit, ui, lv_color_hex(0xD32F2F));
+    lv_obj_t *diamonds = create_custom_icon_button(
+        red_row, "♦", select_trump_suit, ui, lv_color_hex(0xD32F2F), REGULAR);
     lv_obj_set_style_text_font(diamonds, &card_suits_48, LV_PART_MAIN);
     lv_obj_set_size(diamonds, 48, 48);
 
@@ -473,13 +463,13 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_set_style_pad_column(black_row, 8, 0);
     lv_obj_align(black_row, LV_ALIGN_CENTER, 0, 26);
 
-    lv_obj_t *spades = create_icon_button_with_color(
-        black_row, "♠", select_trump_suit, ui, lv_color_hex(0x000000));
+    lv_obj_t *spades = create_custom_icon_button(
+        black_row, "♠", select_trump_suit, ui, lv_color_hex(0x000000), REGULAR);
     lv_obj_set_style_text_font(spades, &card_suits_48, LV_PART_MAIN);
     lv_obj_set_size(spades, 48, 48);
 
-    lv_obj_t *clubs = create_icon_button_with_color(
-        black_row, "♣", select_trump_suit, ui, lv_color_hex(0x000000));
+    lv_obj_t *clubs = create_custom_icon_button(
+        black_row, "♣", select_trump_suit, ui, lv_color_hex(0x000000), REGULAR);
     lv_obj_set_style_text_font(clubs, &card_suits_48, LV_PART_MAIN);
     lv_obj_set_size(clubs, 48, 48);
 
@@ -489,16 +479,16 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
 
 static void draw_euchre_buttons(ScoreUi *ui)
 {
-    ui->trump_icon = create_icon_button_with_color(
-        ui->action_row, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F));
+    ui->trump_icon = create_custom_icon_button(
+        ui->action_row, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
     lv_obj_set_style_text_font(ui->trump_icon, &card_suits_24, LV_PART_MAIN);
     lv_obj_set_size(ui->trump_icon, 44, 44);
 }
 
 static void draw_trump_buttons(ScoreUi *ui)
 {
-    ui->trump_icon = create_icon_button_with_color(
-        ui->score_view, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F));
+    ui->trump_icon = create_custom_icon_button(
+        ui->score_view, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
     lv_obj_set_style_text_font(ui->trump_icon, &card_suits_24, LV_PART_MAIN);
     lv_obj_set_size(ui->trump_icon, 44, 44);
     lv_obj_align(ui->trump_icon, LV_ALIGN_BOTTOM_MID, 0, -8);
@@ -633,7 +623,7 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_style_pad_column(ui->action_row, 8, 0);
 
     ui->leaderboard_icon = create_icon_button(
-        ui->action_row, "\xEE\x80\x80", open_leaderboard_view, ui);
+        ui->action_row, "\xEE\x80\x80", open_leaderboard_view, ui, REGULAR);
     lv_obj_set_style_text_font(lv_obj_get_child(ui->leaderboard_icon, 0), &scoreboard_podium_24, 0);
     style_round_control(ui->leaderboard_icon);
 

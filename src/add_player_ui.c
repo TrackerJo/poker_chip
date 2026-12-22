@@ -175,7 +175,7 @@ static void start_scoring(lv_event_t *event)
 static lv_obj_t *create_action(lv_obj_t *view, const char *icon, int32_t x,
                                lv_event_cb_t callback, AddPlayerUi *ui)
 {
-    lv_obj_t *button = create_icon_button(view, icon, callback, ui);
+    lv_obj_t *button = create_icon_button(view, icon, callback, ui, REGULAR);
     lv_obj_set_size(button, 44, 28);
     lv_obj_align(button, LV_ALIGN_CENTER, x, 69);
     return button;
@@ -232,8 +232,8 @@ static void open_roster(lv_event_t *event)
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
 
-        lv_obj_t *remove = create_icon_button_with_color(row, LV_SYMBOL_TRASH, remove_player_clicked, ui,
-                                                         lv_color_hex(DARK_BLUE_TEXT));
+        lv_obj_t *remove = create_custom_icon_button(row, LV_SYMBOL_TRASH, remove_player_clicked, ui,
+                                                     lv_color_hex(DARK_BLUE_TEXT), REGULAR);
         lv_obj_set_size(remove, 40, 32);
         lv_obj_align(remove, LV_ALIGN_RIGHT_MID, 0, 0);
     }
@@ -244,16 +244,6 @@ static void open_roster(lv_event_t *event)
 static void close_roster(lv_event_t *event)
 {
     show_name_entry(lv_event_get_user_data(event));
-}
-
-static lv_obj_t *create_view(lv_obj_t *screen)
-{
-    lv_obj_t *view = lv_obj_create(screen);
-    lv_obj_remove_style_all(view);
-    lv_obj_set_size(view, lv_pct(100), lv_pct(100));
-    lv_obj_set_clickable(view, false);
-    lv_obj_set_scrollable(view, false);
-    return view;
 }
 
 static void create_roster_view(lv_obj_t *screen, AddPlayerUi *ui)

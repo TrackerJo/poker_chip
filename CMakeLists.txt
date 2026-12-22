@@ -31,6 +31,7 @@ add_executable(main
     src/retro_feed_ui.c
     src/retro_feed_files.c
     src/music_ui.c
+    src/music_repeat_icons.c
 )
 set_target_properties(main PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"

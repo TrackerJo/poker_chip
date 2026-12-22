@@ -16,6 +16,12 @@ typedef struct
     lv_indev_t *input;
 } HomeHold;
 
+typedef enum {
+    REGULAR, MEDIUM, LARGE
+} BUTTON_SIZE;
+
+#define ICON_BUTTON_MEDIUM_SIZE 44
+
 void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens);
 void home_hold_create(HomeHold *hold, lv_obj_t *screen, const UiScreens *screens);
 void home_hold_start(HomeHold *hold, lv_indev_t *input);
@@ -25,11 +31,11 @@ lv_obj_t *create_round_screen_background(lv_obj_t *screen);
 lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
                           lv_event_cb_t callback, void *data);
 
-lv_obj_t *create_icon_button_with_color(lv_obj_t *parent, const char *icon,
-                                        lv_event_cb_t callback, void *data, lv_color_t color);
+lv_obj_t *create_custom_icon_button(lv_obj_t *parent, const char *icon,
+                                    lv_event_cb_t callback, void *data, lv_color_t color, BUTTON_SIZE size);
 
 lv_obj_t *create_icon_button(lv_obj_t *parent, const char *icon,
-                             lv_event_cb_t callback, void *data);
+                             lv_event_cb_t callback, void *data, BUTTON_SIZE size);
 
 lv_obj_t *create_button_with_color(lv_obj_t *parent, const char *text,
                                    lv_event_cb_t callback, void *data, lv_color_t color);
@@ -40,5 +46,7 @@ lv_obj_t *create_button(lv_obj_t *parent, const char *text,
 lv_obj_t *create_label(lv_obj_t *parent, const char *text);
 
 lv_obj_t *create_face(lv_obj_t *screen);
+
+lv_obj_t *create_view(lv_obj_t *screen);
 
 #endif

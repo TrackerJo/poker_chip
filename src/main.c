@@ -16,10 +16,10 @@
 #define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
 #endif
 
-
 static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
 {
-    if (dissolve_ms != 0 && welcome_ui_dissolve_to(destination, dissolve_ms)) return;
+    if (dissolve_ms != 0 && welcome_ui_dissolve_to(destination, dissolve_ms))
+        return;
 
     lv_screen_load(destination);
 }
@@ -27,13 +27,14 @@ static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
 int main(void)
 {
     GameState game = {0};
-    ScoreUi score_ui = { .game = &game };
+    ScoreUi score_ui = {.game = &game};
 
     SDL_SetMainReady();
     lv_init();
 
     lv_display_t *display = lv_sdl_window_create(DISPLAY_SIZE, DISPLAY_SIZE);
-    if (display == NULL) {
+    if (display == NULL)
+    {
         fprintf(stderr, "Unable to open the poker chip display.\n");
         return EXIT_FAILURE;
     }
@@ -49,24 +50,42 @@ int main(void)
         .open_screen = open_screen,
     };
     score_ui_create(&score_ui, &screens);
-    AddPlayerUi add_player_ui = { .game = &game };
+    AddPlayerUi add_player_ui = {.game = &game};
     add_player_ui_create(&add_player_ui, &screens);
     home_ui_create(&screens);
     game_select_ui_create(&screens, &game, &score_ui);
     welcome_ui_create(&screens);
-    MusicUi music_ui = {.screens = &screens};
+    
+
+    MusicState mock_state = {
+        .isConnected = true,
+        .isLoadingTrack = false,
+        .hasTrack = true,
+        .track = {
+            .title = "Frog on the Floor",
+            .album = "10,000 gecs",
+            .artist = "100 gecs",
+            .durationSeconds = 161},
+        .queue = {
+            .count = 3,
+            .index = 0
+        },
+        .player = {.elapsedSeconds = 5},
+        .supportedCommands = {TOGGLE_PLAY_PAUSE, NEXT_TRACK, PREVIOUS_TRACK, ADVANCE_REPEAT_MODE, ADVANCE_SHUFFLE_MODE, VOLUME_DOWN, VOLUME_UP}};
+    MusicUi music_ui = {.screens = &screens, .music_state = mock_state};
 
     music_ui_create(&music_ui, &screens);
 
     RetroAppUi retro_ui;
     const char *feed_directory = getenv("POKER_CHIP_RETRO_FEED_DIR");
     retro_app_ui_create(&retro_ui, &screens,
-                         feed_directory ? feed_directory : POKER_CHIP_RETRO_FEED_DIR);
+                        feed_directory ? feed_directory : POKER_CHIP_RETRO_FEED_DIR);
 
     lv_sdl_window_set_title(display, "Poker Chip");
     lv_sdl_mouse_create();
 
-    while (lv_display_get_default() != NULL) {
+    while (lv_display_get_default() != NULL)
+    {
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
