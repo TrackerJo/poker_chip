@@ -16,6 +16,55 @@ Edit `src/score_ui.c` to change the layout. The simulator opens with a placehold
 
 For the ESP32-S3, initialize LVGL and the board's display and touch drivers in your firmware, then call `score_ui_create()` with the active screen. Include `src/score_ui.c` and `src/score_ui.h` in that project and enable the Montserrat 14 and 48 fonts in its LVGL configuration.
 
+## Spotify bridge
+
+The standalone bridge uses Python 3's standard library and listens on `127.0.0.1:8765`. Create a [Spotify Developer app](https://developer.spotify.com/dashboard) with Web API access, register `http://127.0.0.1:8765/callback` as its redirect URI, and run:
+
+```sh
+python3 tools/spotify_bridge.py --client-id YOUR_SPOTIFY_CLIENT_ID
+```
+
+Open [Spotify bridge sign-in](http://127.0.0.1:8765/login) and approve access. The bridge refreshes tokens in memory. Sign in again after restarting it. For playback commands, start Spotify playback on your iPhone with the same Premium account.
+
+| Local endpoint | Response or request |
+| --- | --- |
+| `GET /state` | JSON with `status` set to `signed_out`, `no_track`, or `ready`. When ready, it includes `player`, `track`, `queue`, `device`, and `supportedCommands`. Time values are in seconds. Metadata fields may be null. |
+| `POST /commands` | JSON such as `{"command":"pause"}`. Supports `play`, `pause`, `next`, and `previous`. Optional `deviceId` targets a specific Spotify Connect device. |
+| `GET /playlists` | Returns `items` with just `name` and `uri`, plus `nextOffset`. Defaults to `limit=10&offset=0`. |
+| `GET /playlists/<id>/items` | Returns songs and podcast episodes with `title`, `artist`, and `position`, plus `nextOffset`. Defaults to `limit=10&offset=0`. |
+| `POST /commands` with `play_playlist_track` | Provide `playlistUri` and a zero-based `position` to start a song in its playlist. |
+
+Example response from `GET /playlists/<id>/items`
+
+```json
+{
+  "items": [{"title": "Frog on the Floor", "artist": "100 gecs", "position": 2}],
+  "nextOffset": null
+}
+```
+
+Pass each track's original zero-based `position` to `play_playlist_track`. For episodes, `artist` contains the show name, publisher, or `Podcast`. The bridge skips missing, local, explicitly unplayable and unsupported entries, so the visible row index can differ from the playback position. Both text fields fit in 128-byte C buffers including the terminator. Continue using `nextOffset` even if a filtered page is empty.
+
+Example response from `GET /playlists`
+
+```json
+{
+  "items": [{"name": "Gym Music", "uri": "spotify:playlist:0123456789ABCDEFGHIJKL"}],
+  "nextOffset": null
+}
+```
+
+Use the array length for the current page's count. Names fit in 127 UTF-8 bytes plus a terminator. The bridge skips entries without a usable playlist URI. If `nextOffset` is a number, request the next page with that offset and the same limit. Pass the full `uri` as `playlistUri` for playback. For the items endpoint, use the ID after the final colon.
+
+```sh
+curl http://127.0.0.1:8765/playlists
+curl http://127.0.0.1:8765/state
+curl -X POST http://127.0.0.1:8765/commands \
+  -H 'Content-Type: application/json' -d '{"command":"pause"}'
+```
+
+For simulator integration, poll `/state` every few seconds in a background worker and apply updates on the LVGL thread. Send button presses to `/commands` and refresh the state after each successful response. Follow `Retry-After` if Spotify returns HTTP 429.
+
 ## Retro photo feed
 
 Open **Retro** beside **Score** on the chip's home screen to start viewing photos. Tap a photo to advance, tap the name to switch friends, or hold the screen to return home. See the [Retro feed guide](docs/retro-feed.md) for downloading photos and board integration.

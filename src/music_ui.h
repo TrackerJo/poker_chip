@@ -2,85 +2,22 @@
 #define MUSIC_UI_H
 
 #include "components.h"
-
-typedef enum
-{
-    PLAYING,
-    PAUSED,
-    REWINDING,
-    FAST_FORWARDING
-} PlayerState;
-
-typedef enum
-{
-    OFF,
-    ONE,
-    ALL
-} Mode;
-
-typedef enum
-{
-    PLAY,
-    PAUSE,
-    TOGGLE_PLAY_PAUSE,
-    NEXT_TRACK,
-    PREVIOUS_TRACK,
-    VOLUME_UP,
-    VOLUME_DOWN,
-    ADVANCE_REPEAT_MODE,
-    ADVANCE_SHUFFLE_MODE,
-    SKIP_FORWARD,
-    SKIP_BACKWARD,
-    LIKE_TRACK,
-    DISLIKE_TRACK,
-    BOOKMARK_TRACK
-} Command;
-
-typedef struct
-{
-    char *name;
-    PlayerState state;
-    float rate;
-    float elapsedSeconds;
-    float volume;
-} MusicPlayer;
-
-typedef struct
-{
-    char *title;
-    char *artist;
-    char *album;
-    float durationSeconds;
-} Track;
-
-typedef struct
-{
-    int index;
-    int count;
-    Mode shuffleMode;
-    Mode repeatMode;
-} Queue;
-
-typedef struct
-{
-    bool isConnected;
-    bool isLoadingTrack;
-    bool hasTrack;
-    MusicPlayer player;
-    Track track;
-    Queue queue;
-    Command supportedCommands[14];
-} MusicState;
+#include "music_types.h"
 
 typedef struct
 {
     const UiScreens *screens;
     MusicState music_state;
     HomeHold home_hold;
+    PlaylistCollection playlists;
+    Playlist *selected_playlist;
+    TrackCollection tracks;
     lv_obj_t *player_view;
     lv_obj_t *none_view;
     lv_obj_t *loading_view;
     lv_obj_t *disconnected_view;
+    lv_obj_t *loading_playlists_view;
+    lv_obj_t *playlists_view;
     lv_obj_t *title_label;
     lv_obj_t *subtitle_label;
     lv_obj_t *play_icon;
@@ -96,11 +33,25 @@ typedef struct
     lv_obj_t *shuffle_indicator;
     lv_obj_t *volume_up_icon;
     lv_obj_t *volume_down_icon;
+    lv_obj_t *playlist_icon;
+    lv_obj_t *playlists_list;
+    lv_obj_t *loading_tracks_view;
+    lv_obj_t *tracks_view;
+    lv_obj_t *tracks_list;
+    lv_obj_t *tracks_title;
+    lv_obj_t *load_message_view;
+    lv_obj_t *load_message_title;
+    lv_obj_t *load_message_detail;
+    lv_obj_t *load_action;
+    bool browsing_tracks;
+    int track_offset;
 
 } MusicUi;
 
-static void update_control_icons(MusicUi *ui);
-
 void music_ui_create(MusicUi *ui, const UiScreens *screens);
+
+void music_ui_check_playlists(MusicUi *ui);
+
+void music_ui_check_tracks(MusicUi *ui);
 
 #endif

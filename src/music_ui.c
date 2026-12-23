@@ -1,4 +1,5 @@
 #include "music_ui.h"
+#include "music_service.h"
 #include <stdio.h>
 
 LV_IMAGE_DECLARE(music_repeat);
@@ -16,10 +17,26 @@ const Track mock_tracks[3] = {{.title = "Frog on the Floor",
                                .album = "ARE YOU EVER COMING BACK?",
                                .artist = "vaultboy",
                                .durationSeconds = 204}};
+static void reset_music_ui(MusicUi *ui);
+static void show_playlists(MusicUi *ui);
+static void update_control_icons(MusicUi *ui);
+static void show_tracks(MusicUi *ui);
 
 static void play_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    // switch (ui->music_state.player.state)
+    // {
+    // case PLAYING:
+    //     bridge_request("http://127.0.0.1:8765/commands", "{\"command\":\"pause\"}");
+    //     break;
+    // case PAUSED:
+    //     bridge_request("http://127.0.0.1:8765/commands", "{\"command\":\"play\"}");
+    //     break;
+
+    // default:
+    //     break;
+    // }
     ui->music_state.player.state = ui->music_state.player.state == PLAYING ? PAUSED : PLAYING;
     update_control_icons(ui);
 }
@@ -52,6 +69,43 @@ static void volume_up_pressed(lv_event_t *event)
 static void volume_down_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+}
+
+void music_ui_check_playlists(MusicUi *ui)
+{
+    if (!music_service_check_playlists(&ui->playlists))
+    {
+        return;
+    }
+
+    if (lv_screen_active() == ui->screens->music &&
+        !lv_obj_is_hidden(ui->loading_playlists_view))
+    {
+        show_playlists(ui);
+    }
+}
+
+void music_ui_check_tracks(MusicUi *ui)
+{
+    if (!music_service_check_tracks(&ui->tracks))
+    {
+        return;
+    }
+
+    if (lv_screen_active() == ui->screens->music &&
+        !lv_obj_is_hidden(ui->loading_tracks_view))
+    {
+        show_tracks(ui);
+    }
+}
+
+static void playlist_pressed(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+
+    if (ui->playlists.state == PLAYLISTS_IDLE)
+        music_service_fetch_playlists(&ui->playlists);
+    show_playlists(ui);
 }
 
 static void update_repeat_icon(MusicUi *ui)
@@ -243,6 +297,11 @@ static void reset_music_ui(MusicUi *ui)
     lv_obj_set_hidden(ui->none_view, true);
     lv_obj_set_hidden(ui->loading_view, true);
     lv_obj_set_hidden(ui->disconnected_view, true);
+    lv_obj_set_hidden(ui->loading_playlists_view, true);
+    lv_obj_set_hidden(ui->playlists_view, true);
+    lv_obj_set_hidden(ui->loading_tracks_view, true);
+    lv_obj_set_hidden(ui->tracks_view, true);
+    lv_obj_set_hidden(ui->load_message_view, true);
 }
 
 static void music_ui_loaded(lv_event_t *event)
@@ -250,6 +309,7 @@ static void music_ui_loaded(lv_event_t *event)
     MusicUi *ui = lv_event_get_user_data(event);
     fprintf(stderr, "Music screen loaded\n");
     reset_music_ui(ui);
+    music_service_fetch_playlists(&ui->playlists);
     if (!ui->music_state.isConnected)
     {
 
@@ -268,6 +328,357 @@ static void music_ui_loaded(lv_event_t *event)
         update_repeat_icon(ui);
         lv_obj_set_hidden(ui->player_view, false);
     }
+}
+
+static void track_selected(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+
+    lv_obj_t *row = lv_event_get_current_target(event);
+
+    PlaylistTrack *track = lv_obj_get_user_data(row);
+
+    if (!music_service_play_playlist(
+            ui->selected_playlist->uri,
+            track->position))
+    {
+        fprintf(stderr, "Failed to start track command\n");
+    }
+}
+
+static void build_tracks_list(MusicUi *ui)
+{
+    if (ui->tracks_list != NULL)
+    {
+        lv_obj_delete(ui->tracks_list);
+    }
+
+    lv_obj_t *list = lv_obj_create(ui->tracks_view);
+    ui->tracks_list = list;
+    lv_obj_remove_style_all(list);
+    lv_obj_set_size(list, 168, 116);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(list, 4, 0);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+
+    for (size_t index = 0; index < ui->tracks.count; index++)
+    {
+        lv_obj_t *row = lv_obj_create(list);
+        lv_obj_remove_style_all(row);
+        lv_obj_set_clickable(row, true);
+        lv_obj_set_scrollable(row, false);
+        lv_obj_set_size(row, lv_pct(100), 32);
+        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
+        lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+
+        PlaylistTrack *track = &ui->tracks.items[index];
+
+        lv_obj_set_user_data(row, track);
+
+        lv_obj_add_event_cb(
+            row,
+            track_selected,
+            LV_EVENT_CLICKED,
+            ui);
+
+        lv_obj_t *name = lv_label_create(row);
+        lv_label_set_text(name, ui->tracks.items[index].title);
+        lv_obj_set_style_text_font(name, &lv_font_montserrat_12, 0);
+        lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_WRAP);
+        lv_obj_set_width(name, lv_pct(90));
+        lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+    }
+    lv_obj_update_layout(list);
+    lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
+}
+
+static void show_load_message(MusicUi *ui, bool tracks, MusicLoadError error)
+{
+    const char *title;
+    const char *detail;
+    const char *action = "Retry";
+    switch (error)
+    {
+    case MUSIC_ERROR_SIGN_IN:
+        title = "Sign in to Spotify";
+        detail = music_service_connection_help(error);
+        break;
+    case MUSIC_ERROR_CONNECTION:
+        title = "No connection";
+        detail = music_service_connection_help(error);
+        break;
+    case MUSIC_ERROR_SPOTIFY:
+        title = "Spotify error";
+        detail = "Check your internet\nconnection or try\nagain later.";
+        break;
+    case MUSIC_ERROR_ACCESS:
+        title = "Access denied";
+        detail = "Check your Spotify\naccount and playlist\npermissions.";
+        break;
+    case MUSIC_ERROR_UNAVAILABLE:
+        title = "Unavailable";
+        detail = tracks ? "Spotify couldn't open\nthis playlist. Try\nanother one."
+                        : "Spotify couldn't find\nyour playlists.";
+        break;
+    case MUSIC_ERROR_RATE_LIMIT:
+        title = "Please wait";
+        detail = "Spotify is limiting\nrequests. Try again\nin a little while.";
+        break;
+    case MUSIC_ERROR_NONE:
+        action = "Refresh";
+        title = tracks ? "No playable items" : "No playlists";
+        detail = tracks ? "No songs or episodes\nare available here."
+                        : "Save a playlist in\nSpotify, then refresh.";
+        if (tracks && ui->tracks.next_offset > ui->track_offset)
+        {
+            action = "Next";
+            detail = "No playable items on\nthis page. Try the\nnext page.";
+        }
+        break;
+    default:
+        title = "Couldn't load";
+        detail = tracks ? "Try loading the songs\nand episodes again."
+                        : "Try loading your\nplaylists again.";
+        break;
+    }
+
+    reset_music_ui(ui);
+    ui->browsing_tracks = tracks;
+    lv_label_set_text(ui->load_message_title, title);
+    lv_label_set_text(ui->load_message_detail, detail);
+    lv_label_set_text(lv_obj_get_child(ui->load_action, 0), action);
+    lv_obj_set_hidden(ui->load_message_view, false);
+}
+
+static void open_tracks(MusicUi *ui, Playlist *playlist, int offset)
+{
+    ui->selected_playlist = playlist;
+    ui->track_offset = offset;
+    if (!music_service_fetch_tracks(&ui->tracks, playlist->uri, offset))
+    {
+        show_load_message(ui, true, MUSIC_ERROR_LOAD);
+        return;
+    }
+    show_tracks(ui);
+}
+
+static void load_action_pressed(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+    if (ui->browsing_tracks)
+    {
+        int offset = ui->track_offset;
+        if (ui->tracks.state == PLAYLISTS_READY && ui->tracks.next_offset > offset)
+            offset = ui->tracks.next_offset;
+        open_tracks(ui, ui->selected_playlist, offset);
+    }
+    else
+    {
+        ui->playlists.state = PLAYLISTS_IDLE;
+        music_service_fetch_playlists(&ui->playlists);
+        show_playlists(ui);
+    }
+}
+
+static void load_back_pressed(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+    reset_music_ui(ui);
+    lv_obj_set_hidden(ui->browsing_tracks ? ui->playlists_view : ui->player_view, false);
+}
+
+static void create_load_message_view(MusicUi *ui)
+{
+    lv_obj_t *view = create_view(ui->screens->music);
+    ui->load_message_view = view;
+    lv_obj_set_hidden(view, true);
+
+    ui->load_message_title = create_label(view, "");
+    lv_obj_set_style_text_font(ui->load_message_title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_letter_space(ui->load_message_title, 0, 0);
+    lv_obj_set_style_text_color(ui->load_message_title, lv_color_hex(DARK_BLUE_TEXT), 0);
+    lv_obj_align(ui->load_message_title, LV_ALIGN_CENTER, 0, -50);
+
+    ui->load_message_detail = create_label(view, "");
+    lv_obj_set_style_text_letter_space(ui->load_message_detail, 0, 0);
+    lv_obj_set_style_text_line_space(ui->load_message_detail, 3, 0);
+    lv_obj_set_style_text_color(ui->load_message_detail, lv_color_hex(DARK_BLUE_TEXT), 0);
+    lv_obj_align(ui->load_message_detail, LV_ALIGN_CENTER, 0, 0);
+
+    lv_obj_t *back = create_button_with_color(view, "Back", load_back_pressed, ui,
+                                              lv_color_hex(DARK_BLUE_TEXT));
+    ui->load_action = create_button(view, "Retry", load_action_pressed, ui);
+    lv_obj_t *buttons[] = {back, ui->load_action};
+    for (int i = 0; i < 2; i++)
+    {
+        lv_obj_t *button = buttons[i];
+        lv_obj_set_size(button, 76, 36);
+        lv_obj_set_style_pad_all(button, 0, 0);
+        lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_shadow_width(button, 0, 0);
+        lv_obj_set_style_bg_color(button, lv_color_hex(i ? DARK_BLUE : LIGHT_BLUE), 0);
+        lv_obj_align(button, LV_ALIGN_CENTER, i ? 42 : -42, 54);
+    }
+}
+
+static void show_tracks(MusicUi *ui)
+{
+    reset_music_ui(ui);
+
+    switch (ui->tracks.state)
+    {
+    case PLAYLISTS_LOADING:
+        lv_obj_set_hidden(ui->loading_tracks_view, false);
+        break;
+
+    case PLAYLISTS_READY:
+        if (ui->tracks.count == 0)
+        {
+            show_load_message(ui, true, MUSIC_ERROR_NONE);
+            break;
+        }
+        lv_label_set_text(
+            ui->tracks_title,
+            ui->selected_playlist->name);
+
+        build_tracks_list(ui);
+
+        lv_obj_set_hidden(ui->tracks_view, false);
+        break;
+
+    case PLAYLISTS_ERROR:
+        show_load_message(ui, true, ui->tracks.error);
+        break;
+
+    case PLAYLISTS_IDLE:
+        lv_obj_set_hidden(ui->playlists_view, false);
+        break;
+    }
+}
+
+static void hide_tracks(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+
+    reset_music_ui(ui);
+
+    lv_obj_set_hidden(ui->playlists_view, false);
+}
+
+static void play_playlist(lv_event_t *event)
+{
+    const char *uri = lv_event_get_user_data(event);
+
+    if (!music_service_play_playlist(uri, 0))
+    {
+        fprintf(stderr, "Failed to start playlist command\n");
+    }
+}
+
+static void playlist_selected(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+
+    lv_obj_t *row = lv_event_get_current_target(event);
+
+    Playlist *playlist = lv_obj_get_user_data(row);
+
+    open_tracks(ui, playlist, 0);
+}
+
+static void build_playlists_list(MusicUi *ui)
+{
+    if (ui->playlists_list != NULL)
+    {
+        lv_obj_delete(ui->playlists_list);
+    }
+
+    lv_obj_t *list = lv_obj_create(ui->playlists_view);
+    ui->playlists_list = list;
+    lv_obj_remove_style_all(list);
+    lv_obj_set_size(list, 168, 116);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(list, 4, 0);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+
+    for (size_t index = 0; index < ui->playlists.count; index++)
+    {
+        lv_obj_t *row = lv_obj_create(list);
+        lv_obj_remove_style_all(row);
+        lv_obj_set_clickable(row, true);
+        lv_obj_set_scrollable(row, false);
+        lv_obj_set_size(row, lv_pct(100), 32);
+        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
+        lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+        lv_obj_set_user_data(row, &ui->playlists.items[index]);
+        lv_obj_add_event_cb(
+            row,
+            playlist_selected,
+            LV_EVENT_CLICKED,
+            ui);
+
+        lv_obj_t *name = lv_label_create(row);
+        lv_label_set_text(name, ui->playlists.items[index].name);
+        lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_width(name, 114);
+        lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+
+        lv_obj_t *play = create_custom_icon_button(row, LV_SYMBOL_PLAY, play_playlist, ui->playlists.items[index].uri,
+                                                   lv_color_hex(DARK_BLUE_TEXT), REGULAR);
+        lv_obj_set_size(play, 40, 32);
+        lv_obj_align(play, LV_ALIGN_RIGHT_MID, 0, 0);
+        lv_obj_set_event_bubble(play, false);
+    }
+    lv_obj_update_layout(list);
+    lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
+}
+
+static void show_playlists(MusicUi *ui)
+{
+    reset_music_ui(ui);
+
+    switch (ui->playlists.state)
+    {
+    case PLAYLISTS_LOADING:
+        lv_obj_set_hidden(ui->loading_playlists_view, false);
+        break;
+
+    case PLAYLISTS_READY:
+        if (ui->playlists.count == 0)
+        {
+            show_load_message(ui, false, MUSIC_ERROR_NONE);
+            break;
+        }
+
+        build_playlists_list(ui);
+        lv_obj_set_hidden(ui->playlists_view, false);
+        break;
+
+    case PLAYLISTS_ERROR:
+        show_load_message(ui, false, ui->playlists.error);
+        break;
+
+    case PLAYLISTS_IDLE:
+        lv_obj_set_hidden(ui->player_view, false);
+        break;
+    }
+}
+
+static void hide_playlists(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+    lv_obj_set_hidden(ui->playlists_view, true);
+    lv_obj_set_hidden(ui->player_view, false);
 }
 
 void create_disconnected_view(MusicUi *ui)
@@ -457,7 +868,58 @@ void create_player_view(MusicUi *ui)
 
     ui->volume_up_icon = create_icon_button(lower_controls_row, LV_SYMBOL_VOLUME_MAX, volume_up_pressed, ui, MEDIUM);
 
+    ui->playlist_icon = create_icon_button(ui->player_view, LV_SYMBOL_LIST, playlist_pressed, ui, REGULAR);
+    lv_obj_align(ui->playlist_icon, LV_ALIGN_CENTER, 0, 92);
     update_control_icons(ui);
+}
+
+void create_loading_playlists_view(MusicUi *ui)
+{
+    ui->loading_playlists_view = create_view(ui->screens->music);
+    lv_obj_set_hidden(ui->loading_playlists_view, true);
+
+    lv_obj_t *label = create_label(
+        ui->loading_playlists_view, "Loading playlists...");
+    lv_obj_center(label);
+}
+
+void create_playlists_view(MusicUi *ui)
+{
+    ui->playlists_view = create_view(ui->screens->music);
+    lv_obj_set_hidden(ui->playlists_view, true);
+
+    lv_obj_t *label = create_label(
+        ui->playlists_view, "Playlists");
+    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 32);
+
+    lv_obj_t *back = create_icon_button(ui->playlists_view, LV_SYMBOL_LEFT, hide_playlists, ui, REGULAR);
+    lv_obj_align(back, LV_ALIGN_CENTER, 0, 69);
+}
+
+void create_loading_tracks_view(MusicUi *ui)
+{
+    ui->loading_tracks_view = create_view(ui->screens->music);
+    lv_obj_set_hidden(ui->loading_tracks_view, true);
+
+    lv_obj_t *label = create_label(
+        ui->loading_tracks_view, "Loading tracks...");
+    lv_obj_center(label);
+}
+
+void create_tracks_view(MusicUi *ui)
+{
+    ui->tracks_view = create_view(ui->screens->music);
+    lv_obj_set_hidden(ui->tracks_view, true);
+
+    ui->tracks_title = create_label(
+        ui->tracks_view, "Tracks");
+    lv_obj_set_width(ui->tracks_title, 160);
+    lv_label_set_long_mode(ui->tracks_title, LV_LABEL_LONG_MODE_SCROLL_CIRCULAR);
+
+    lv_obj_align(ui->tracks_title, LV_ALIGN_TOP_MID, 0, 32);
+
+    lv_obj_t *back = create_icon_button(ui->tracks_view, LV_SYMBOL_LEFT, hide_tracks, ui, REGULAR);
+    lv_obj_align(back, LV_ALIGN_CENTER, 0, 69);
 }
 
 void music_ui_create(MusicUi *ui, const UiScreens *screens)
@@ -474,6 +936,11 @@ void music_ui_create(MusicUi *ui, const UiScreens *screens)
     create_disconnected_view(ui);
     create_none_view(ui);
     create_loading_view(ui);
+    create_loading_playlists_view(ui);
+    create_playlists_view(ui);
+    create_loading_tracks_view(ui);
+    create_tracks_view(ui);
+    create_load_message_view(ui);
     home_hold_attach(&ui->home_hold, face, screens);
 
     lv_obj_add_event_cb(screen, music_ui_loaded, LV_EVENT_SCREEN_LOADED, ui);

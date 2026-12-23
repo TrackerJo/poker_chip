@@ -5,6 +5,13 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 find_package(SDL2 REQUIRED)
+find_package(CURL REQUIRED)
+find_path(CJSON_INCLUDE_DIR cjson/cJSON.h)
+find_library(CJSON_LIBRARY NAMES cjson)
+
+if(NOT CJSON_INCLUDE_DIR OR NOT CJSON_LIBRARY)
+    message(FATAL_ERROR "Install cJSON with brew install cjson")
+endif()
 
 set(CONFIG_LV_BUILD_DEMOS OFF CACHE INTERNAL "Build LVGL demos")
 set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE INTERNAL "Build LVGL examples")
@@ -17,6 +24,8 @@ add_executable(main
     src/home_ui.c
     src/game_select_ui.c
     src/add_player_ui.c
+    src/simulator/api.c
+    src/simulator/music_service.c
     src/score_ui.c
     src/scoreboard_podium_24.c
     src/card_suits_24.c
@@ -33,10 +42,14 @@ add_executable(main
     src/music_ui.c
     src/music_repeat_icons.c
 )
+target_include_directories(main PRIVATE
+    src
+    ${CJSON_INCLUDE_DIR}
+)
 set_target_properties(main PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"
 )
-target_link_libraries(main PRIVATE lvgl SDL2::SDL2)
+target_link_libraries(main PRIVATE lvgl SDL2::SDL2  CURL::libcurl ${CJSON_LIBRARY})
 target_compile_definitions(main PRIVATE
     POKER_CHIP_RETRO_FEED_DIR="${PROJECT_SOURCE_DIR}/retro-feed-data"
 )
@@ -79,3 +92,13 @@ add_executable(retro_app_test EXCLUDE_FROM_ALL
 )
 target_include_directories(retro_app_test PRIVATE src)
 target_link_libraries(retro_app_test PRIVATE lvgl SDL2::SDL2)
+
+add_executable(music_load_test EXCLUDE_FROM_ALL
+    tests/music_load_test.c
+    src/music_ui.c
+    src/components.c
+    src/music_repeat_icons.c
+    src/simulator/music_service.c
+)
+target_include_directories(music_load_test PRIVATE src ${CJSON_INCLUDE_DIR})
+target_link_libraries(music_load_test PRIVATE lvgl SDL2::SDL2 ${CJSON_LIBRARY})

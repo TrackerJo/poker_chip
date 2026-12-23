@@ -2,6 +2,7 @@
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <curl/curl.h>
 
 #include "score_ui.h"
 #include "game_state.h"
@@ -11,6 +12,7 @@
 #include "add_player_ui.h"
 #include "retro_app_ui.h"
 #include "music_ui.h"
+#include "music_service.h"
 
 #ifndef POKER_CHIP_RETRO_FEED_DIR
 #define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
@@ -26,6 +28,7 @@ static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
 
 int main(void)
 {
+    curl_global_init(CURL_GLOBAL_DEFAULT);
     GameState game = {0};
     ScoreUi score_ui = {.game = &game};
 
@@ -55,7 +58,6 @@ int main(void)
     home_ui_create(&screens);
     game_select_ui_create(&screens, &game, &score_ui);
     welcome_ui_create(&screens);
-    
 
     MusicState mock_state = {
         .isConnected = true,
@@ -66,10 +68,7 @@ int main(void)
             .album = "10,000 gecs",
             .artist = "100 gecs",
             .durationSeconds = 161},
-        .queue = {
-            .count = 3,
-            .index = 0
-        },
+        .queue = {.count = 3, .index = 0},
         .player = {.elapsedSeconds = 5},
         .supportedCommands = {TOGGLE_PLAY_PAUSE, NEXT_TRACK, PREVIOUS_TRACK, ADVANCE_REPEAT_MODE, ADVANCE_SHUFFLE_MODE, VOLUME_DOWN, VOLUME_UP}};
     MusicUi music_ui = {.screens = &screens, .music_state = mock_state};
@@ -86,10 +85,13 @@ int main(void)
 
     while (lv_display_get_default() != NULL)
     {
+        music_ui_check_playlists(&music_ui);
+        music_ui_check_tracks(&music_ui);
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
-
+    music_service_shutdown();
+    curl_global_cleanup();
     game_destroy(&game);
 
     return EXIT_SUCCESS;
