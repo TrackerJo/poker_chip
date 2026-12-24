@@ -50,10 +50,10 @@ static void show_friends(RetroAppUi *ui)
     {
         lv_obj_t *button = lv_button_create(ui->friend_list);
         lv_obj_set_width(button, lv_pct(100));
-        lv_obj_set_height(button, 36);
+        lv_obj_set_height(button, 70);
         lv_obj_set_style_bg_color(button, lv_color_hex(RING), 0);
         lv_obj_set_style_border_width(button, 0, 0);
-        lv_obj_set_style_radius(button, 8, 0);
+        lv_obj_set_style_radius(button, 16, 0);
         lv_obj_set_style_shadow_width(button, 0, 0);
         lv_obj_set_event_bubble(button, true);
         lv_obj_add_event_cb(button, friend_clicked, LV_EVENT_SHORT_CLICKED, ui);
@@ -116,14 +116,14 @@ void retro_app_ui_create(RetroAppUi *ui, const UiScreens *screens, const char *f
     lv_obj_set_event_bubble(ui->picker, true);
 
     lv_obj_t *title = create_label(ui->picker, "Friends");
-    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 28);
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 54);
 
     ui->friend_list = lv_obj_create(ui->picker);
     lv_obj_remove_style_all(ui->friend_list);
-    lv_obj_set_size(ui->friend_list, 174, 128);
-    lv_obj_align(ui->friend_list, LV_ALIGN_TOP_MID, 0, 58);
+    lv_obj_set_size(ui->friend_list, 338, 249);
+    lv_obj_align(ui->friend_list, LV_ALIGN_TOP_MID, 0, 113);
     lv_obj_set_flex_flow(ui->friend_list, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_style_pad_row(ui->friend_list, 6, 0);
+    lv_obj_set_style_pad_row(ui->friend_list, 12, 0);
     lv_obj_set_event_bubble(ui->friend_list, true);
 
     home_hold_attach(&ui->home_hold, screen, screens);

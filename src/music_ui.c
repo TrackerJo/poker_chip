@@ -282,7 +282,7 @@ static void update_control_icons(MusicUi *ui)
                           current_minutes,
                           current_seconds);
 
-    lv_obj_set_size(ui->progress_bar, ui->music_state.player.elapsedSeconds / ui->music_state.track.durationSeconds * 100, 4);
+    lv_obj_set_size(ui->progress_bar, ui->music_state.player.elapsedSeconds / ui->music_state.track.durationSeconds * 194, 8);
 
     update_repeat_icon(ui);
     update_shuffle_icon(ui);
@@ -356,12 +356,12 @@ static void build_tracks_list(MusicUi *ui)
     lv_obj_t *list = lv_obj_create(ui->tracks_view);
     ui->tracks_list = list;
     lv_obj_remove_style_all(list);
-    lv_obj_set_size(list, 168, 116);
-    lv_obj_align(list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_size(list, 326, 225);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, -10);
     lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(list, 4, 0);
+    lv_obj_set_style_pad_row(list, 8, 0);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
 
     for (size_t index = 0; index < ui->tracks.count; index++)
@@ -370,8 +370,8 @@ static void build_tracks_list(MusicUi *ui)
         lv_obj_remove_style_all(row);
         lv_obj_set_clickable(row, true);
         lv_obj_set_scrollable(row, false);
-        lv_obj_set_size(row, lv_pct(100), 32);
-        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_size(row, lv_pct(100), 62);
+        lv_obj_set_style_radius(row, 12, 0);
         lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
 
@@ -387,11 +387,11 @@ static void build_tracks_list(MusicUi *ui)
 
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, ui->tracks.items[index].title);
-        lv_obj_set_style_text_font(name, &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_font(name, &lv_font_montserrat_24, 0);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_WRAP);
         lv_obj_set_width(name, lv_pct(90));
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
-        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 16, 0);
     }
     lv_obj_update_layout(list);
     lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
@@ -499,14 +499,14 @@ static void create_load_message_view(MusicUi *ui)
     lv_obj_set_hidden(view, true);
 
     ui->load_message_title = create_label(view, "");
-    lv_obj_set_style_text_font(ui->load_message_title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(ui->load_message_title, &lv_font_montserrat_40, 0);
     lv_obj_set_style_text_letter_space(ui->load_message_title, 0, 0);
     lv_obj_set_style_text_color(ui->load_message_title, lv_color_hex(DARK_BLUE_TEXT), 0);
-    lv_obj_align(ui->load_message_title, LV_ALIGN_CENTER, 0, -50);
+    lv_obj_align(ui->load_message_title, LV_ALIGN_CENTER, 0, -97);
 
     ui->load_message_detail = create_label(view, "");
     lv_obj_set_style_text_letter_space(ui->load_message_detail, 0, 0);
-    lv_obj_set_style_text_line_space(ui->load_message_detail, 3, 0);
+    lv_obj_set_style_text_line_space(ui->load_message_detail, 6, 0);
     lv_obj_set_style_text_color(ui->load_message_detail, lv_color_hex(DARK_BLUE_TEXT), 0);
     lv_obj_align(ui->load_message_detail, LV_ALIGN_CENTER, 0, 0);
 
@@ -517,12 +517,12 @@ static void create_load_message_view(MusicUi *ui)
     for (int i = 0; i < 2; i++)
     {
         lv_obj_t *button = buttons[i];
-        lv_obj_set_size(button, 76, 36);
+        lv_obj_set_size(button, 148, 70);
         lv_obj_set_style_pad_all(button, 0, 0);
         lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_shadow_width(button, 0, 0);
         lv_obj_set_style_bg_color(button, lv_color_hex(i ? DARK_BLUE : LIGHT_BLUE), 0);
-        lv_obj_align(button, LV_ALIGN_CENTER, i ? 42 : -42, 54);
+        lv_obj_align(button, LV_ALIGN_CENTER, i ? 82 : -82, 105);
     }
 }
 
@@ -601,12 +601,12 @@ static void build_playlists_list(MusicUi *ui)
     lv_obj_t *list = lv_obj_create(ui->playlists_view);
     ui->playlists_list = list;
     lv_obj_remove_style_all(list);
-    lv_obj_set_size(list, 168, 116);
-    lv_obj_align(list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_size(list, 326, 225);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, -10);
     lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(list, 4, 0);
+    lv_obj_set_style_pad_row(list, 8, 0);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
 
     for (size_t index = 0; index < ui->playlists.count; index++)
@@ -615,8 +615,8 @@ static void build_playlists_list(MusicUi *ui)
         lv_obj_remove_style_all(row);
         lv_obj_set_clickable(row, true);
         lv_obj_set_scrollable(row, false);
-        lv_obj_set_size(row, lv_pct(100), 32);
-        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_size(row, lv_pct(100), 62);
+        lv_obj_set_style_radius(row, 12, 0);
         lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
         lv_obj_set_user_data(row, &ui->playlists.items[index]);
@@ -629,13 +629,13 @@ static void build_playlists_list(MusicUi *ui)
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, ui->playlists.items[index].name);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
-        lv_obj_set_width(name, 114);
+        lv_obj_set_width(name, lv_pct(80));
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
-        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 16, 0);
 
         lv_obj_t *play = create_custom_icon_button(row, LV_SYMBOL_PLAY, play_playlist, ui->playlists.items[index].uri,
                                                    lv_color_hex(DARK_BLUE_TEXT), REGULAR);
-        lv_obj_set_size(play, 40, 32);
+        lv_obj_set_size(play, 78, 62);
         lv_obj_align(play, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_set_event_bubble(play, false);
     }
@@ -687,22 +687,22 @@ void create_disconnected_view(MusicUi *ui)
     lv_obj_set_hidden(ui->disconnected_view, true);
 
     lv_obj_t *title = create_label(ui->disconnected_view, "Not Connected!");
-    lv_obj_set_width(title, 180);
+    lv_obj_set_width(title, 350);
     lv_label_set_long_mode(title, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_40, 0);
     lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(title, 2, 0);
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, -32);
+    lv_obj_set_style_text_letter_space(title, 4, 0);
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -62);
 
     lv_obj_t *subtitle = create_label(ui->disconnected_view, "Please connect to phone to use this app!");
-    lv_obj_set_width(subtitle, 180);
+    lv_obj_set_width(subtitle, 350);
     lv_label_set_long_mode(subtitle, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(subtitle, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(subtitle, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(subtitle, 2, 0);
-    lv_obj_align(subtitle, LV_ALIGN_CENTER, 0, 32);
+    lv_obj_set_style_text_letter_space(subtitle, 4, 0);
+    lv_obj_align(subtitle, LV_ALIGN_CENTER, 0, 62);
 }
 
 void create_none_view(MusicUi *ui)
@@ -711,22 +711,22 @@ void create_none_view(MusicUi *ui)
     lv_obj_set_hidden(ui->none_view, true);
 
     lv_obj_t *title = create_label(ui->none_view, "No Music Playing!");
-    lv_obj_set_width(title, 180);
+    lv_obj_set_width(title, 350);
     lv_label_set_long_mode(title, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_40, 0);
     lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(title, 2, 0);
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, -32);
+    lv_obj_set_style_text_letter_space(title, 4, 0);
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -62);
 
     lv_obj_t *subtitle = create_label(ui->none_view, "Start playing music on a connected device!");
-    lv_obj_set_width(subtitle, 180);
+    lv_obj_set_width(subtitle, 350);
     lv_label_set_long_mode(subtitle, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(subtitle, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(subtitle, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(subtitle, 2, 0);
-    lv_obj_align(subtitle, LV_ALIGN_CENTER, 0, 32);
+    lv_obj_set_style_text_letter_space(subtitle, 4, 0);
+    lv_obj_align(subtitle, LV_ALIGN_CENTER, 0, 62);
 }
 
 void create_loading_view(MusicUi *ui)
@@ -735,12 +735,12 @@ void create_loading_view(MusicUi *ui)
     lv_obj_set_hidden(ui->loading_view, true);
 
     lv_obj_t *subtitle = create_label(ui->loading_view, "Loading music...");
-    lv_obj_set_width(subtitle, 180);
+    lv_obj_set_width(subtitle, 350);
     lv_label_set_long_mode(subtitle, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(subtitle, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(subtitle, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(subtitle, 2, 0);
+    lv_obj_set_style_text_letter_space(subtitle, 4, 0);
     lv_obj_align(subtitle, LV_ALIGN_CENTER, 0, 0);
 }
 
@@ -750,22 +750,22 @@ void create_player_view(MusicUi *ui)
     lv_obj_set_hidden(ui->player_view, true);
 
     ui->title_label = create_label(ui->player_view, "[Title]");
-    lv_obj_set_width(ui->title_label, 180);
+    lv_obj_set_width(ui->title_label, 340);
     lv_label_set_long_mode(ui->title_label, LV_LABEL_LONG_MODE_SCROLL_CIRCULAR);
     lv_obj_set_style_text_align(ui->title_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(ui->title_label, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(ui->title_label, &lv_font_montserrat_40, 0);
     lv_obj_set_style_text_color(ui->title_label, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(ui->title_label, 2, 0);
-    lv_obj_align(ui->title_label, LV_ALIGN_CENTER, 0, -60);
+    lv_obj_set_style_text_letter_space(ui->title_label, 0, 0);
+    lv_obj_align(ui->title_label, LV_ALIGN_CENTER, 0, -116);
 
     ui->subtitle_label = create_label(ui->player_view, "[Album] • [Artist]");
-    lv_obj_set_width(ui->subtitle_label, 180);
+    lv_obj_set_width(ui->subtitle_label, 350);
     lv_label_set_long_mode(ui->subtitle_label, LV_LABEL_LONG_MODE_SCROLL_CIRCULAR);
     lv_obj_set_style_text_align(ui->subtitle_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(ui->subtitle_label, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(ui->subtitle_label, &lv_font_montserrat_24, 0);
     lv_obj_set_style_text_color(ui->subtitle_label, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(ui->subtitle_label, 2, 0);
-    lv_obj_align(ui->subtitle_label, LV_ALIGN_CENTER, 0, -36);
+    lv_obj_set_style_text_letter_space(ui->subtitle_label, 0, 0);
+    lv_obj_align(ui->subtitle_label, LV_ALIGN_CENTER, 0, -70);
 
     lv_obj_t *controls_row = lv_obj_create(ui->player_view);
     lv_obj_remove_style_all(controls_row);
@@ -775,7 +775,7 @@ void create_player_view(MusicUi *ui)
     lv_obj_set_flex_flow(controls_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(controls_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(controls_row, 8, 0);
+    lv_obj_set_style_pad_column(controls_row, 16, 0);
     lv_obj_align(controls_row, LV_ALIGN_CENTER, 0, 0);
 
     ui->previous_icon = create_icon_button(controls_row, LV_SYMBOL_PREV, prev_icon_pressed, ui, LARGE);
@@ -790,20 +790,20 @@ void create_player_view(MusicUi *ui)
     lv_obj_set_flex_flow(progress_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(progress_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(progress_row, 4, 0);
-    lv_obj_align(progress_row, LV_ALIGN_CENTER, 0, 32);
+    lv_obj_set_style_pad_column(progress_row, 8, 0);
+    lv_obj_align(progress_row, LV_ALIGN_CENTER, 0, 62);
 
     ui->current_time_label = create_label(progress_row, "00:00");
     lv_label_set_long_mode(ui->current_time_label, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(ui->current_time_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(ui->current_time_label, &lv_font_montserrat_10, 0);
+    lv_obj_set_style_text_font(ui->current_time_label, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(ui->current_time_label, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(ui->current_time_label, 2, 0);
-    lv_obj_set_width(ui->current_time_label, 44);
+    lv_obj_set_style_text_letter_space(ui->current_time_label, 4, 0);
+    lv_obj_set_width(ui->current_time_label, 85);
 
     lv_obj_t *bar_back = lv_obj_create(progress_row);
     lv_obj_remove_style_all(bar_back);
-    lv_obj_set_size(bar_back, 100, 4);
+    lv_obj_set_size(bar_back, 194, 8);
     lv_obj_set_style_bg_color(bar_back, lv_color_hex(RING), 0);
     lv_obj_set_style_bg_opa(bar_back, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(bar_back, LV_RADIUS_CIRCLE, 0);
@@ -811,7 +811,7 @@ void create_player_view(MusicUi *ui)
 
     ui->progress_bar = lv_obj_create(bar_back);
     lv_obj_remove_style_all(ui->progress_bar);
-    lv_obj_set_size(ui->progress_bar, 70, 4);
+    lv_obj_set_size(ui->progress_bar, 136, 8);
     lv_obj_set_style_bg_color(ui->progress_bar, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(ui->progress_bar, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(ui->progress_bar, LV_RADIUS_CIRCLE, 0);
@@ -820,10 +820,10 @@ void create_player_view(MusicUi *ui)
     ui->total_length_label = create_label(progress_row, "99:99");
     lv_label_set_long_mode(ui->total_length_label, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(ui->total_length_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(ui->total_length_label, &lv_font_montserrat_10, 0);
+    lv_obj_set_style_text_font(ui->total_length_label, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(ui->total_length_label, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(ui->total_length_label, 2, 0);
-    lv_obj_set_width(ui->total_length_label, 44);
+    lv_obj_set_style_text_letter_space(ui->total_length_label, 4, 0);
+    lv_obj_set_width(ui->total_length_label, 85);
 
     lv_obj_t *lower_controls_row = lv_obj_create(ui->player_view);
     lv_obj_remove_style_all(lower_controls_row);
@@ -833,8 +833,8 @@ void create_player_view(MusicUi *ui)
     lv_obj_set_flex_flow(lower_controls_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(lower_controls_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(lower_controls_row, -2, 0);
-    lv_obj_align(lower_controls_row, LV_ALIGN_CENTER, 0, 64);
+    lv_obj_set_style_pad_column(lower_controls_row, -4, 0);
+    lv_obj_align(lower_controls_row, LV_ALIGN_CENTER, 0, 124);
 
     ui->volume_down_icon = create_icon_button(lower_controls_row, LV_SYMBOL_VOLUME_MID, volume_down_pressed, ui, MEDIUM);
 
@@ -842,11 +842,11 @@ void create_player_view(MusicUi *ui)
     ui->shuffle_indicator = lv_obj_create(ui->shuffle_icon);
     lv_obj_remove_style_all(ui->shuffle_indicator);
     lv_obj_set_clickable(ui->shuffle_indicator, false);
-    lv_obj_set_size(ui->shuffle_indicator, 4, 4);
+    lv_obj_set_size(ui->shuffle_indicator, 8, 8);
     lv_obj_set_style_radius(ui->shuffle_indicator, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(ui->shuffle_indicator, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(ui->shuffle_indicator, LV_OPA_COVER, 0);
-    lv_obj_align(ui->shuffle_indicator, LV_ALIGN_CENTER, 0, 15);
+    lv_obj_align(ui->shuffle_indicator, LV_ALIGN_CENTER, 0, 29);
 
     ui->repeat_icon = lv_button_create(lower_controls_row);
     lv_obj_remove_style_all(ui->repeat_icon);
@@ -860,16 +860,16 @@ void create_player_view(MusicUi *ui)
     ui->repeat_indicator = lv_obj_create(ui->repeat_icon);
     lv_obj_remove_style_all(ui->repeat_indicator);
     lv_obj_set_clickable(ui->repeat_indicator, false);
-    lv_obj_set_size(ui->repeat_indicator, 4, 4);
+    lv_obj_set_size(ui->repeat_indicator, 8, 8);
     lv_obj_set_style_radius(ui->repeat_indicator, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(ui->repeat_indicator, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(ui->repeat_indicator, LV_OPA_COVER, 0);
-    lv_obj_align(ui->repeat_indicator, LV_ALIGN_CENTER, 0, 15);
+    lv_obj_align(ui->repeat_indicator, LV_ALIGN_CENTER, 0, 29);
 
     ui->volume_up_icon = create_icon_button(lower_controls_row, LV_SYMBOL_VOLUME_MAX, volume_up_pressed, ui, MEDIUM);
 
     ui->playlist_icon = create_icon_button(ui->player_view, LV_SYMBOL_LIST, playlist_pressed, ui, REGULAR);
-    lv_obj_align(ui->playlist_icon, LV_ALIGN_CENTER, 0, 92);
+    lv_obj_align(ui->playlist_icon, LV_ALIGN_CENTER, 0, 179);
     update_control_icons(ui);
 }
 
@@ -890,10 +890,10 @@ void create_playlists_view(MusicUi *ui)
 
     lv_obj_t *label = create_label(
         ui->playlists_view, "Playlists");
-    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 32);
+    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 62);
 
     lv_obj_t *back = create_icon_button(ui->playlists_view, LV_SYMBOL_LEFT, hide_playlists, ui, REGULAR);
-    lv_obj_align(back, LV_ALIGN_CENTER, 0, 69);
+    lv_obj_align(back, LV_ALIGN_CENTER, 0, 134);
 }
 
 void create_loading_tracks_view(MusicUi *ui)
@@ -913,13 +913,13 @@ void create_tracks_view(MusicUi *ui)
 
     ui->tracks_title = create_label(
         ui->tracks_view, "Tracks");
-    lv_obj_set_width(ui->tracks_title, 160);
+    lv_obj_set_width(ui->tracks_title, 311);
     lv_label_set_long_mode(ui->tracks_title, LV_LABEL_LONG_MODE_SCROLL_CIRCULAR);
 
-    lv_obj_align(ui->tracks_title, LV_ALIGN_TOP_MID, 0, 32);
+    lv_obj_align(ui->tracks_title, LV_ALIGN_TOP_MID, 0, 62);
 
     lv_obj_t *back = create_icon_button(ui->tracks_view, LV_SYMBOL_LEFT, hide_tracks, ui, REGULAR);
-    lv_obj_align(back, LV_ALIGN_CENTER, 0, 69);
+    lv_obj_align(back, LV_ALIGN_CENTER, 0, 134);
 }
 
 void music_ui_create(MusicUi *ui, const UiScreens *screens)

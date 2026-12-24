@@ -1,10 +1,10 @@
 # Poker Chip
 
-An LVGL score screen for a 240 × 240 round display. The desktop simulator uses SDL2.
+An LVGL interface for a 466 × 466 round display. The desktop simulator uses SDL2.
 
 ## Run the simulator
 
-Install CMake, a C/C++ compiler, and SDL2. On macOS, run `brew install cmake sdl2`.
+Install CMake, a C/C++ compiler, SDL2, libcurl and cJSON. On macOS, run `brew install cmake sdl2 cjson`.
 
 ```sh
 git submodule update --init lvgl
@@ -12,9 +12,19 @@ cmake -S . -B build
 cmake --build build --target run
 ```
 
-Edit `src/score_ui.c` to change the layout. The simulator opens with a placeholder score of `0`.
+## Regenerate icons and fonts
 
-For the ESP32-S3, initialize LVGL and the board's display and touch drivers in your firmware, then call `score_ui_create()` with the active screen. Include `src/score_ui.c` and `src/score_ui.h` in that project and enable the Montserrat 14 and 48 fonts in its LVGL configuration.
+The simulator uses the checked-in C assets. To change them, edit `tools/ui-assets/generate.mjs` and run these commands from the repository root with Node.js and npm installed.
+
+```sh
+npm --prefix tools/ui-assets ci
+npm --prefix tools/ui-assets run generate
+cmake --build build --target run
+```
+
+The generator draws the five launcher icons at 96 × 96 and writes both PNG previews and LVGL RGB565 data. It also builds the repeat icons, podium and font subsets from the LVGL submodule's font files. The 94 px display font covers score digits, signs and “Hello”. Extend the glyph selection before using it for other text. General text uses Montserrat sizes enabled in `lv_conf.h`.
+
+For the ESP32-S3 build, include the generated C assets listed in the simulator target in `CMakeLists.txt` and match the LVGL font settings. Display and touch drivers still need to be validated on hardware.
 
 ## Spotify bridge
 

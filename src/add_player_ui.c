@@ -176,8 +176,8 @@ static lv_obj_t *create_action(lv_obj_t *view, const char *icon, int32_t x,
                                lv_event_cb_t callback, AddPlayerUi *ui)
 {
     lv_obj_t *button = create_icon_button(view, icon, callback, ui, REGULAR);
-    lv_obj_set_size(button, 44, 28);
-    lv_obj_align(button, LV_ALIGN_CENTER, x, 69);
+    lv_obj_set_size(button, 85, 54);
+    lv_obj_align(button, LV_ALIGN_CENTER, x, 134);
     return button;
 }
 
@@ -220,21 +220,21 @@ static void open_roster(lv_event_t *event)
         lv_obj_remove_style_all(row);
         lv_obj_set_clickable(row, false);
         lv_obj_set_scrollable(row, false);
-        lv_obj_set_size(row, lv_pct(100), 32);
-        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_size(row, lv_pct(100), 62);
+        lv_obj_set_style_radius(row, 12, 0);
         lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
 
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, ui->game->players[index].name);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
-        lv_obj_set_width(name, 114);
+        lv_obj_set_width(name, 221);
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
-        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 16, 0);
 
         lv_obj_t *remove = create_custom_icon_button(row, LV_SYMBOL_TRASH, remove_player_clicked, ui,
                                                      lv_color_hex(DARK_BLUE_TEXT), REGULAR);
-        lv_obj_set_size(remove, 40, 32);
+        lv_obj_set_size(remove, 78, 62);
         lv_obj_align(remove, LV_ALIGN_RIGHT_MID, 0, 0);
     }
     lv_obj_update_layout(ui->roster_list);
@@ -250,25 +250,20 @@ static void create_roster_view(lv_obj_t *screen, AddPlayerUi *ui)
 {
     ui->roster_view = create_view(screen);
     lv_obj_t *title = create_label(ui->roster_view, "Edit players");
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, -81);
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -157);
 
     ui->roster_list = lv_obj_create(ui->roster_view);
     lv_obj_remove_style_all(ui->roster_list);
-    lv_obj_set_size(ui->roster_list, 168, 116);
-    lv_obj_align(ui->roster_list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_size(ui->roster_list, 326, 225);
+    lv_obj_align(ui->roster_list, LV_ALIGN_CENTER, 0, -10);
     lv_obj_set_flex_flow(ui->roster_list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui->roster_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(ui->roster_list, 4, 0);
+    lv_obj_set_style_pad_row(ui->roster_list, 8, 0);
     lv_obj_set_scroll_dir(ui->roster_list, LV_DIR_VER);
 
     create_action(ui->roster_view, LV_SYMBOL_LEFT, 0, close_roster, ui);
     lv_obj_set_hidden(ui->roster_view, true);
-}
-
-static int32_t name_layout_size(int32_t diameter, int32_t logical_px)
-{
-    return logical_px * diameter / DISPLAY_SIZE;
 }
 
 static lv_obj_t *create_name_key(lv_obj_t *parent, const char *text,
@@ -290,23 +285,23 @@ static lv_obj_t *create_name_key(lv_obj_t *parent, const char *text,
     return key;
 }
 
-static void create_name_keyboard(AddPlayerUi *ui, int32_t diameter)
+static void create_name_keyboard(AddPlayerUi *ui)
 {
-    const lv_font_t *key_font = diameter >= 400 ? &lv_font_montserrat_32 : &lv_font_montserrat_20;
-    const lv_font_t *utility_font = diameter >= 400 ? &lv_font_montserrat_20 : &lv_font_montserrat_14;
+    const lv_font_t *key_font = &lv_font_montserrat_32;
+    const lv_font_t *utility_font = &lv_font_montserrat_28;
 
     lv_obj_t *keypad = lv_obj_create(ui->name_view);
     lv_obj_remove_style_all(keypad);
     lv_obj_set_clickable(keypad, false);
     lv_obj_set_scrollable(keypad, false);
-    lv_obj_set_size(keypad, name_layout_size(diameter, 176), name_layout_size(diameter, 84));
+    lv_obj_set_size(keypad, 342, 163);
     lv_obj_align(keypad, LV_ALIGN_CENTER, 0, 0);
 
     for (size_t i = 0; i < NAME_KEY_COUNT; i++)
     {
         lv_obj_t *key = create_name_key(keypad, "", key_font);
         lv_obj_add_event_cb(key, name_key_clicked, LV_EVENT_CLICKED, ui);
-        lv_obj_set_size(key, name_layout_size(diameter, 54), name_layout_size(diameter, 40));
+        lv_obj_set_size(key, 105, 78);
         ui->name_keys[i] = key;
     }
 
@@ -314,24 +309,22 @@ static void create_name_keyboard(AddPlayerUi *ui, int32_t diameter)
     lv_obj_t *delete_key = create_name_key(ui->name_view, LV_SYMBOL_BACKSPACE, utility_font);
     lv_obj_add_event_cb(ui->space_key, name_space_clicked, LV_EVENT_CLICKED, ui);
     lv_obj_add_event_cb(delete_key, name_delete_clicked, LV_EVENT_CLICKED, ui);
-    lv_obj_set_size(ui->space_key, name_layout_size(diameter, 78), name_layout_size(diameter, 26));
-    lv_obj_set_size(delete_key, name_layout_size(diameter, 46), name_layout_size(diameter, 26));
-    lv_obj_align(ui->space_key, LV_ALIGN_CENTER, name_layout_size(diameter, -26),
-                 name_layout_size(diameter, 57));
-    lv_obj_align(delete_key, LV_ALIGN_CENTER, name_layout_size(diameter, 44),
-                 name_layout_size(diameter, 57));
+    lv_obj_set_size(ui->space_key, 151, 50);
+    lv_obj_set_size(delete_key, 89, 50);
+    lv_obj_align(ui->space_key, LV_ALIGN_CENTER, -51, 111);
+    lv_obj_align(delete_key, LV_ALIGN_CENTER, 85, 111);
     show_name_keys(ui, NULL);
 }
 
-static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen, int32_t diameter)
+static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen)
 {
-    const lv_font_t *ui_font = diameter >= 400 ? &lv_font_montserrat_20 : &lv_font_montserrat_14;
+    const lv_font_t *ui_font = &lv_font_montserrat_28;
     ui->name_view = create_view(screen);
     ui->status = create_label(ui->name_view, "");
     lv_obj_set_style_text_font(ui->status, ui_font, 0);
     lv_obj_set_style_text_color(ui->status, lv_color_hex(DARK_BLUE_TEXT), 0);
     lv_obj_set_style_text_letter_space(ui->status, 0, 0);
-    lv_obj_align(ui->status, LV_ALIGN_CENTER, 0, name_layout_size(diameter, -86));
+    lv_obj_align(ui->status, LV_ALIGN_CENTER, 0, -167);
 
     ui->name_input = lv_textarea_create(ui->name_view);
     lv_textarea_set_one_line(ui->name_input, true);
@@ -339,19 +332,19 @@ static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen, int32_t diameter
     lv_obj_set_scrollbar_mode(ui->name_input, LV_SCROLLBAR_MODE_OFF);
     lv_textarea_set_max_length(ui->name_input, (MAX_PLAYER_NAME_LENGTH - 1) / 4);
     lv_textarea_set_placeholder_text(ui->name_input, "Player name");
-    lv_obj_set_width(ui->name_input, name_layout_size(diameter, 154));
+    lv_obj_set_width(ui->name_input, 299);
     lv_obj_set_style_text_align(ui->name_input, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(ui->name_input, diameter >= 400 ? &lv_font_montserrat_32 : ui_font, 0);
+    lv_obj_set_style_text_font(ui->name_input, &lv_font_montserrat_32, 0);
     lv_obj_set_style_text_color(ui->name_input, lv_color_hex(0x526680), LV_PART_TEXTAREA_PLACEHOLDER);
     lv_obj_set_style_bg_color(ui->name_input, lv_color_hex(0xF4F7FF), 0);
     lv_obj_set_style_border_width(ui->name_input, 0, 0);
-    lv_obj_set_style_radius(ui->name_input, name_layout_size(diameter, 8), 0);
-    lv_obj_set_style_pad_hor(ui->name_input, name_layout_size(diameter, 8), 0);
-    lv_obj_set_style_pad_ver(ui->name_input, name_layout_size(diameter, 4), 0);
-    lv_obj_align(ui->name_input, LV_ALIGN_CENTER, 0, name_layout_size(diameter, -59));
+    lv_obj_set_style_radius(ui->name_input, 16, 0);
+    lv_obj_set_style_pad_hor(ui->name_input, 16, 0);
+    lv_obj_set_style_pad_ver(ui->name_input, 8, 0);
+    lv_obj_align(ui->name_input, LV_ALIGN_CENTER, 0, -115);
     lv_obj_add_event_cb(ui->name_input, add_player_clicked, LV_EVENT_READY, ui);
 
-    create_name_keyboard(ui, diameter);
+    create_name_keyboard(ui);
 
     ui->back_icon = create_action(ui->name_view, LV_SYMBOL_LEFT, 0, open_game_select, ui);
     ui->add_icon = create_action(ui->name_view, LV_SYMBOL_PLUS, 0, add_player_clicked, ui);
@@ -361,9 +354,8 @@ static void create_name_view(AddPlayerUi *ui, lv_obj_t *screen, int32_t diameter
     for (size_t i = 0; i < sizeof actions / sizeof actions[0]; i++)
     {
         lv_obj_t *button = actions[i];
-        lv_obj_set_size(button, name_layout_size(diameter, 35), name_layout_size(diameter, 28));
-        lv_obj_align(button, LV_ALIGN_CENTER, -16 + name_layout_size(diameter, ((int32_t)i - 1) * 28),
-                     name_layout_size(diameter, 86));
+        lv_obj_set_size(button, 68, 54);
+        lv_obj_align(button, LV_ALIGN_CENTER, (int32_t)i * 68 - 102, 167);
         lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_text_font(lv_obj_get_child(button, 0), ui_font, 0);
     }
@@ -376,10 +368,7 @@ void add_player_ui_create(AddPlayerUi *ui, const UiScreens *screens)
     lv_obj_t *screen = screens->add_player;
     lv_obj_t *face = create_round_screen_background(screen);
 
-    lv_display_t *display = lv_obj_get_display(screen);
-    int32_t diameter = LV_MIN(lv_display_get_horizontal_resolution(display),
-                              lv_display_get_vertical_resolution(display));
-    create_name_view(ui, screen, diameter);
+    create_name_view(ui, screen);
 
     create_roster_view(screen, ui);
     home_hold_attach(&ui->home_hold, face, screens);

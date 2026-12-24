@@ -1,8 +1,10 @@
 #include "components.h"
 
+LV_FONT_DECLARE(ui_playback_62);
+
 enum
 {
-    HOME_RING_WIDTH = 10,
+    HOME_RING_WIDTH = 19,
     HOME_FILL_TIME_MS = 1000
 };
 
@@ -108,10 +110,10 @@ lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
     lv_obj_t *tile = lv_button_create(parent);
     lv_obj_remove_style_all(tile);
     lv_obj_set_size(tile, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-    lv_obj_set_style_radius(tile, 8, 0);
+    lv_obj_set_style_radius(tile, 16, 0);
     lv_obj_set_style_clip_corner(tile, true, 0);
     lv_obj_set_style_opa(tile, LV_OPA_70, LV_STATE_PRESSED);
-    lv_obj_set_style_outline_width(tile, 2, LV_STATE_FOCUS_KEY);
+    lv_obj_set_style_outline_width(tile, 4, LV_STATE_FOCUS_KEY);
     lv_obj_set_style_outline_color(tile, lv_color_white(), LV_STATE_FOCUS_KEY);
     lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, data);
 
@@ -135,13 +137,13 @@ lv_obj_t *create_custom_icon_button(lv_obj_t *parent, const char *icon,
     if (size == MEDIUM)
     {
         lv_obj_set_size(button, ICON_BUTTON_MEDIUM_SIZE, ICON_BUTTON_MEDIUM_SIZE);
-        lv_obj_set_style_text_font(label, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(label, &lv_font_montserrat_40, 0);
     }
     else if (size == LARGE)
     {
-        lv_obj_set_size(button, 56, 56);
+        lv_obj_set_size(button, 109, 109);
 
-        lv_obj_set_style_text_font(label, &lv_font_montserrat_32, 0);
+        lv_obj_set_style_text_font(label, &ui_playback_62, 0);
     }
     return button;
 }
@@ -181,9 +183,9 @@ lv_obj_t *create_label(lv_obj_t *parent, const char *text)
         lv_label_set_text(label, text);
     }
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(label, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(label, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(label, 2, 0);
+    lv_obj_set_style_text_letter_space(label, 4, 0);
     return label;
 }
 
@@ -200,7 +202,7 @@ lv_obj_t *create_face(lv_obj_t *screen)
     lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(face, lv_color_hex(BACKGROUND), 0);
     lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(face, 10, 0);
+    lv_obj_set_style_border_width(face, 19, 0);
     lv_obj_set_style_border_color(face, lv_color_hex(RING), 0);
     return face;
 }

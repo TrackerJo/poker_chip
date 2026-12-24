@@ -1,16 +1,15 @@
 #include "score_ui.h"
 #include <stdio.h>
 
-LV_FONT_DECLARE(scoreboard_podium_24);
-LV_FONT_DECLARE(card_suits_24);
-LV_FONT_DECLARE(card_suits_32);
+LV_FONT_DECLARE(scoreboard_podium_48);
+LV_FONT_DECLARE(card_suits_94);
 LV_FONT_DECLARE(card_suits_48);
 
 enum
 {
     HAND_STATUS_TIME_MS = 2000,
-    SCORE_DRAG_PIXELS_PER_POINT = 16,
-    ROUND_CONTROL_SIZE = 40,
+    SCORE_DRAG_PIXELS_PER_POINT = 31,
+    ROUND_CONTROL_SIZE = 78,
 };
 
 static void score_face_clicked(lv_event_t *event);
@@ -63,7 +62,7 @@ static void home_hold_started(lv_event_t *event)
 static void show_score(ScoreUi *ui, int score)
 {
     bool large_score = score <= -10000 || score >= 10000;
-    const lv_font_t *font = large_score ? &lv_font_montserrat_14 : &lv_font_montserrat_48;
+    const lv_font_t *font = large_score ? &lv_font_montserrat_28 : &ui_display_94;
     if (lv_obj_get_style_text_font(ui->score_label, 0) != font)
     {
         lv_obj_set_style_text_font(ui->score_label, font, 0);
@@ -81,7 +80,7 @@ static void refresh_score_value(ScoreUi *ui)
     }
     else
     {
-        lv_obj_set_style_text_font(ui->score_label, &lv_font_montserrat_48, 0);
+        lv_obj_set_style_text_font(ui->score_label, &ui_display_94, 0);
         lv_label_set_text(ui->score_label, "-");
     }
 }
@@ -109,7 +108,7 @@ static void score_ui_refresh(ScoreUi *ui)
     lv_obj_set_hidden(ui->field_tabs, !multiple_fields);
     lv_obj_set_hidden(ui->hand_status, !multiple_fields);
     lv_obj_set_hidden(ui->finish_hand_button, !multiple_fields);
-    lv_obj_align(ui->action_row, LV_ALIGN_CENTER, 0, 52);
+    lv_obj_align(ui->action_row, LV_ALIGN_CENTER, 0, 101);
     if (multiple_fields)
     {
         for (size_t field = 0; field < MAX_SCORE_FIELDS; field++)
@@ -169,14 +168,14 @@ static void create_field_tabs(ScoreUi *ui)
     lv_obj_remove_style_all(ui->field_tabs);
     lv_obj_set_clickable(ui->field_tabs, false);
     lv_obj_set_scrollable(ui->field_tabs, false);
-    lv_obj_set_size(ui->field_tabs, 158, 30);
-    lv_obj_set_style_pad_all(ui->field_tabs, 3, 0);
-    lv_obj_set_style_pad_column(ui->field_tabs, 2, 0);
+    lv_obj_set_size(ui->field_tabs, 307, 58);
+    lv_obj_set_style_pad_all(ui->field_tabs, 6, 0);
+    lv_obj_set_style_pad_column(ui->field_tabs, 4, 0);
     lv_obj_set_style_radius(ui->field_tabs, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(ui->field_tabs, lv_color_hex(DARK_BLUE), 0);
     lv_obj_set_style_bg_opa(ui->field_tabs, LV_OPA_COVER, 0);
     lv_obj_set_flex_flow(ui->field_tabs, LV_FLEX_FLOW_ROW);
-    lv_obj_align(ui->field_tabs, LV_ALIGN_CENTER, 0, -67);
+    lv_obj_align(ui->field_tabs, LV_ALIGN_CENTER, 0, -130);
 
     /* Keep each tab's child index equal to its score field index. */
     for (size_t field = 0; field < MAX_SCORE_FIELDS; field++)
@@ -193,7 +192,7 @@ static void create_field_tabs(ScoreUi *ui)
         lv_obj_set_width(label, lv_pct(100));
         lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(label, &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
     }
 }
 
@@ -291,8 +290,8 @@ static void create_action(lv_obj_t *view, const char *icon, int32_t x,
                           lv_event_cb_t callback, ScoreUi *ui)
 {
     lv_obj_t *button = create_icon_button(view, icon, callback, ui, REGULAR);
-    lv_obj_set_size(button, 44, 28);
-    lv_obj_align(button, LV_ALIGN_CENTER, x, 69);
+    lv_obj_set_size(button, 85, 54);
+    lv_obj_align(button, LV_ALIGN_CENTER, x, 134);
 }
 
 static void close_leaderboard_view(lv_event_t *event)
@@ -312,16 +311,16 @@ static void create_leaderboard_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_add_event_cb(ui->leaderboard_view, score_press_ended, LV_EVENT_SCROLL_BEGIN, ui);
 
     lv_obj_t *title = create_label(ui->leaderboard_view, "Leaderboard");
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, -81);
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -157);
 
     ui->leaderboard_list = lv_obj_create(ui->leaderboard_view);
     lv_obj_remove_style_all(ui->leaderboard_list);
-    lv_obj_set_size(ui->leaderboard_list, 168, 116);
-    lv_obj_align(ui->leaderboard_list, LV_ALIGN_CENTER, 0, -5);
+    lv_obj_set_size(ui->leaderboard_list, 326, 225);
+    lv_obj_align(ui->leaderboard_list, LV_ALIGN_CENTER, 0, -10);
     lv_obj_set_flex_flow(ui->leaderboard_list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui->leaderboard_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(ui->leaderboard_list, 4, 0);
+    lv_obj_set_style_pad_row(ui->leaderboard_list, 8, 0);
     lv_obj_set_scroll_dir(ui->leaderboard_list, LV_DIR_VER);
     lv_obj_set_event_bubble(ui->leaderboard_list, true);
 
@@ -367,8 +366,8 @@ static void open_leaderboard_view(lv_event_t *event)
         lv_obj_remove_style_all(row);
         lv_obj_set_clickable(row, true);
         lv_obj_set_scrollable(row, false);
-        lv_obj_set_size(row, lv_pct(100), 32);
-        lv_obj_set_style_radius(row, 6, 0);
+        lv_obj_set_size(row, lv_pct(100), 62);
+        lv_obj_set_style_radius(row, 12, 0);
         lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
         lv_obj_set_user_data(row, player);
@@ -377,16 +376,16 @@ static void open_leaderboard_view(lv_event_t *event)
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, player->name);
         lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
-        lv_obj_set_width(name, 114);
+        lv_obj_set_width(name, 221);
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
-        lv_obj_align(name, LV_ALIGN_LEFT_MID, 8, 0);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 16, 0);
 
         lv_obj_t *score = lv_label_create(row);
         lv_label_set_text_fmt(score, "%d", player->score);
         lv_label_set_long_mode(score, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_style_text_color(score, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_set_width(score, LV_SIZE_CONTENT);
-        lv_obj_align(score, LV_ALIGN_RIGHT_MID, -8, 0);
+        lv_obj_align(score, LV_ALIGN_RIGHT_MID, -16, 0);
     }
     lv_obj_update_layout(ui->leaderboard_list);
     lv_obj_scroll_to_y(ui->leaderboard_list, 0, LV_ANIM_OFF);
@@ -429,7 +428,7 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_add_event_cb(ui->trump_view, score_press_ended, LV_EVENT_SCROLL_BEGIN, ui);
 
     lv_obj_t *title = create_label(ui->trump_view, "Trump Suit");
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, -81);
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -157);
 
     lv_obj_t *red_row = lv_obj_create(ui->trump_view);
     lv_obj_remove_style_all(red_row);
@@ -439,18 +438,18 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_set_flex_flow(red_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(red_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(red_row, 8, 0);
-    lv_obj_align(red_row, LV_ALIGN_CENTER, 0, -26);
+    lv_obj_set_style_pad_column(red_row, 16, 0);
+    lv_obj_align(red_row, LV_ALIGN_CENTER, 0, -50);
 
     lv_obj_t *hearts = create_custom_icon_button(
         red_row, "♥", select_trump_suit, ui, lv_color_hex(0xD32F2F), REGULAR);
-    lv_obj_set_style_text_font(hearts, &card_suits_48, LV_PART_MAIN);
-    lv_obj_set_size(hearts, 48, 48);
+    lv_obj_set_style_text_font(hearts, &card_suits_94, LV_PART_MAIN);
+    lv_obj_set_size(hearts, 93, 93);
 
     lv_obj_t *diamonds = create_custom_icon_button(
         red_row, "♦", select_trump_suit, ui, lv_color_hex(0xD32F2F), REGULAR);
-    lv_obj_set_style_text_font(diamonds, &card_suits_48, LV_PART_MAIN);
-    lv_obj_set_size(diamonds, 48, 48);
+    lv_obj_set_style_text_font(diamonds, &card_suits_94, LV_PART_MAIN);
+    lv_obj_set_size(diamonds, 93, 93);
 
     lv_obj_t *black_row = lv_obj_create(ui->trump_view);
     lv_obj_remove_style_all(black_row);
@@ -460,18 +459,18 @@ static void create_trump_view(lv_obj_t *screen, ScoreUi *ui)
     lv_obj_set_flex_flow(black_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(black_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(black_row, 8, 0);
-    lv_obj_align(black_row, LV_ALIGN_CENTER, 0, 26);
+    lv_obj_set_style_pad_column(black_row, 16, 0);
+    lv_obj_align(black_row, LV_ALIGN_CENTER, 0, 50);
 
     lv_obj_t *spades = create_custom_icon_button(
         black_row, "♠", select_trump_suit, ui, lv_color_hex(0x000000), REGULAR);
-    lv_obj_set_style_text_font(spades, &card_suits_48, LV_PART_MAIN);
-    lv_obj_set_size(spades, 48, 48);
+    lv_obj_set_style_text_font(spades, &card_suits_94, LV_PART_MAIN);
+    lv_obj_set_size(spades, 93, 93);
 
     lv_obj_t *clubs = create_custom_icon_button(
         black_row, "♣", select_trump_suit, ui, lv_color_hex(0x000000), REGULAR);
-    lv_obj_set_style_text_font(clubs, &card_suits_48, LV_PART_MAIN);
-    lv_obj_set_size(clubs, 48, 48);
+    lv_obj_set_style_text_font(clubs, &card_suits_94, LV_PART_MAIN);
+    lv_obj_set_size(clubs, 93, 93);
 
     create_action(ui->trump_view, LV_SYMBOL_LEFT, 0, close_trump_view, ui);
     lv_obj_set_hidden(ui->trump_view, true);
@@ -481,17 +480,17 @@ static void draw_euchre_buttons(ScoreUi *ui)
 {
     ui->trump_icon = create_custom_icon_button(
         ui->action_row, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
-    lv_obj_set_style_text_font(ui->trump_icon, &card_suits_24, LV_PART_MAIN);
-    lv_obj_set_size(ui->trump_icon, 44, 44);
+    lv_obj_set_style_text_font(ui->trump_icon, &card_suits_48, LV_PART_MAIN);
+    lv_obj_set_size(ui->trump_icon, 85, 85);
 }
 
 static void draw_trump_buttons(ScoreUi *ui)
 {
     ui->trump_icon = create_custom_icon_button(
         ui->score_view, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
-    lv_obj_set_style_text_font(ui->trump_icon, &card_suits_24, LV_PART_MAIN);
-    lv_obj_set_size(ui->trump_icon, 44, 44);
-    lv_obj_align(ui->trump_icon, LV_ALIGN_BOTTOM_MID, 0, -8);
+    lv_obj_set_style_text_font(ui->trump_icon, &card_suits_48, LV_PART_MAIN);
+    lv_obj_set_size(ui->trump_icon, 85, 85);
+    lv_obj_align(ui->trump_icon, LV_ALIGN_BOTTOM_MID, 0, -16);
 }
 
 static void style_round_control(lv_obj_t *button)
@@ -557,7 +556,7 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(face, lv_color_hex(BACKGROUND), 0);
     lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(face, 10, 0);
+    lv_obj_set_style_border_width(face, 19, 0);
     lv_obj_set_style_border_color(face, lv_color_hex(RING), 0);
 
     ui->score_view = create_view(screen);
@@ -568,13 +567,13 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     create_field_tabs(ui);
 
     lv_obj_t *caption = create_label(ui->score_view, NULL);
-    lv_obj_set_width(caption, 180);
+    lv_obj_set_width(caption, 350);
     lv_label_set_long_mode(caption, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(caption, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(caption, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(caption, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(caption, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(caption, 2, 0);
-    lv_obj_align(caption, LV_ALIGN_CENTER, 0, -38);
+    lv_obj_set_style_text_letter_space(caption, 4, 0);
+    lv_obj_align(caption, LV_ALIGN_CENTER, 0, -74);
 
     lv_obj_t *score_row = lv_obj_create(ui->score_view);
     lv_obj_remove_style_all(score_row);
@@ -584,7 +583,7 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_flex_flow(score_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(score_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(score_row, 8, 0);
+    lv_obj_set_style_pad_column(score_row, 16, 0);
     lv_obj_align(score_row, LV_ALIGN_CENTER, 0, 0);
 
     ui->minus_icon = create_score_step_button(score_row, LV_SYMBOL_MINUS, minus_icon_held,
@@ -592,7 +591,7 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
 
     lv_obj_t *score = lv_label_create(score_row);
     lv_obj_set_width(score, LV_SIZE_CONTENT);
-    lv_obj_set_style_min_width(score, 96, 0);
+    lv_obj_set_style_min_width(score, 186, 0);
     lv_obj_set_style_text_align(score, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_text_color(score, lv_color_hex(0xFFFFFF), 0);
 
@@ -607,9 +606,9 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_style_bg_color(ui->added_label, lv_color_hex(0xDCE9FF), 0);
     lv_obj_set_style_bg_opa(ui->added_label, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(ui->added_label, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_pad_ver(ui->added_label, 3, 0);
-    lv_obj_set_style_pad_hor(ui->added_label, 8, 0);
-    lv_obj_align(ui->added_label, LV_ALIGN_CENTER, 0, 38);
+    lv_obj_set_style_pad_ver(ui->added_label, 6, 0);
+    lv_obj_set_style_pad_hor(ui->added_label, 16, 0);
+    lv_obj_align(ui->added_label, LV_ALIGN_CENTER, 0, 74);
     lv_obj_set_hidden(ui->added_label, true);
 
     ui->action_row = lv_obj_create(ui->score_view);
@@ -620,15 +619,15 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_flex_flow(ui->action_row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui->action_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(ui->action_row, 8, 0);
+    lv_obj_set_style_pad_column(ui->action_row, 16, 0);
 
     ui->leaderboard_icon = create_icon_button(
         ui->action_row, "\xEE\x80\x80", open_leaderboard_view, ui, REGULAR);
-    lv_obj_set_style_text_font(lv_obj_get_child(ui->leaderboard_icon, 0), &scoreboard_podium_24, 0);
+    lv_obj_set_style_text_font(lv_obj_get_child(ui->leaderboard_icon, 0), &scoreboard_podium_48, 0);
     style_round_control(ui->leaderboard_icon);
 
     ui->finish_hand_button = create_button(ui->action_row, "Finish Hand", hand_action_clicked, ui);
-    lv_obj_set_size(ui->finish_hand_button, 112, ROUND_CONTROL_SIZE);
+    lv_obj_set_size(ui->finish_hand_button, 217, ROUND_CONTROL_SIZE);
     lv_obj_set_gesture_bubble(ui->finish_hand_button, false);
     lv_obj_set_style_radius(ui->finish_hand_button, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(ui->finish_hand_button, lv_color_hex(DARK_BLUE), 0);

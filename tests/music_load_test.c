@@ -79,8 +79,8 @@ int main(void)
         assert(ui.tracks.error == errors[i]);
         assert(!lv_obj_is_hidden(ui.load_message_view));
         lv_obj_update_layout(screens.music);
-        assert(lv_obj_get_width(ui.load_message_title) <= 185);
-        assert(lv_obj_get_height(ui.load_message_detail) <= 60);
+        assert(lv_obj_get_width(ui.load_message_title) <= 370);
+        assert(lv_obj_get_height(ui.load_message_detail) <= 120);
         click(back);
         assert(!lv_obj_is_hidden(ui.playlists_view));
     }

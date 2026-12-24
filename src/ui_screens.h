@@ -3,7 +3,9 @@
 
 #include "lvgl.h"
 
-enum { DISPLAY_SIZE = 240 };
+LV_FONT_DECLARE(ui_display_94);
+
+enum { DISPLAY_SIZE = 466 };
 
 
 typedef struct {

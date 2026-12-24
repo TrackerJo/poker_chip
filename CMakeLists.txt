@@ -27,15 +27,16 @@ add_executable(main
     src/simulator/api.c
     src/simulator/music_service.c
     src/score_ui.c
-    src/scoreboard_podium_24.c
-    src/card_suits_24.c
-    src/card_suits_32.c
+    src/scoreboard_podium_48.c
+    src/ui_display_94.c
+    src/card_suits_94.c
     src/card_suits_48.c
     src/game_state.c
     src/welcome_ui.c
     src/mountains.c
     src/app_icons.c
     src/components.c
+    src/ui_playback_62.c
     src/retro_app_ui.c
     src/retro_feed_ui.c
     src/retro_feed_files.c
@@ -61,7 +62,7 @@ add_executable(retro_feed
     src/retro_feed_ui.c
     src/retro_feed_files.c
 )
-set(RETRO_FEED_SIZE "240" CACHE STRING "Retro feed resolution: 240 or 466")
+set(RETRO_FEED_SIZE "466" CACHE STRING "Retro feed resolution: 240 or 466")
 set_property(CACHE RETRO_FEED_SIZE PROPERTY STRINGS 240 466)
 if(NOT RETRO_FEED_SIZE STREQUAL "240" AND NOT RETRO_FEED_SIZE STREQUAL "466")
     message(FATAL_ERROR "RETRO_FEED_SIZE must be 240 or 466")
@@ -85,6 +86,7 @@ add_executable(retro_app_test EXCLUDE_FROM_ALL
     tests/retro_app_test.c
     src/home_ui.c
     src/components.c
+    src/ui_playback_62.c
     src/app_icons.c
     src/retro_app_ui.c
     src/retro_feed_ui.c
@@ -97,6 +99,7 @@ add_executable(music_load_test EXCLUDE_FROM_ALL
     tests/music_load_test.c
     src/music_ui.c
     src/components.c
+    src/ui_playback_62.c
     src/music_repeat_icons.c
     src/simulator/music_service.c
 )

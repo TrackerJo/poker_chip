@@ -20,7 +20,7 @@ typedef enum {
     REGULAR, MEDIUM, LARGE
 } BUTTON_SIZE;
 
-#define ICON_BUTTON_MEDIUM_SIZE 44
+#define ICON_BUTTON_MEDIUM_SIZE 86
 
 void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens);
 void home_hold_create(HomeHold *hold, lv_obj_t *screen, const UiScreens *screens);

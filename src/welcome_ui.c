@@ -35,10 +35,12 @@ static void dissolve_tiles(void *object, int32_t progress)
             uint32_t hash = tile++ * 0x9E3779B9u;
             uint8_t threshold = (uint8_t)(hash ^ (hash >> 16));
             uint8_t opacity = threshold < progress ? LV_OPA_TRANSP : LV_OPA_COVER;
-            for (int32_t row = y; row < y + DISSOLVE_TILE_SIZE; row++)
+            const int32_t end = LV_MIN(y + DISSOLVE_TILE_SIZE, DISPLAY_SIZE);
+            const int32_t width = LV_MIN(DISSOLVE_TILE_SIZE, DISPLAY_SIZE - x);
+            for (int32_t row = y; row < end; row++)
             {
                 memset(dissolve->alpha + row * DISSOLVE_ALPHA_STRIDE + x, opacity,
-                       DISSOLVE_TILE_SIZE);
+                       width);
             }
         }
     }
@@ -143,33 +145,23 @@ void welcome_ui_create(UiScreens *screens)
     lv_image_set_src(image, &mountains);
     lv_obj_center(image);
 
-    // lv_obj_t *ring = lv_obj_create(face);
-    // lv_obj_remove_style_all(ring);
-    // lv_obj_set_scrollable(ring, false);
-    // lv_obj_set_clickable(ring, false);
-    // lv_obj_set_size(ring, 240, 240);
-    // lv_obj_center(ring);
-    // lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
-    // lv_obj_set_style_border_width(ring, 10, 0);
-    // lv_obj_set_style_border_color(ring, lv_color_hex(DARK_BLUE), 0);
-
     lv_obj_t *hello = lv_label_create(face);
-    lv_obj_set_width(hello, 180);
+    lv_obj_set_width(hello, 350);
     lv_label_set_long_mode(hello, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(hello, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(hello, &lv_font_montserrat_48, 0);
+    lv_obj_set_style_text_font(hello, &ui_display_94, 0);
     lv_obj_set_style_text_color(hello, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(hello, 2, 0);
+    lv_obj_set_style_text_letter_space(hello, 4, 0);
     lv_label_set_text(hello, "Hello");
-    lv_obj_align(hello, LV_ALIGN_TOP_MID, 0, 18);
+    lv_obj_align(hello, LV_ALIGN_TOP_MID, 0, 35);
 
     lv_obj_t *name = lv_label_create(face);
-    lv_obj_set_width(name, 180);
+    lv_obj_set_width(name, 350);
     lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(name, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(name, &lv_font_montserrat_40, 0);
     lv_obj_set_style_text_color(name, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_letter_space(name, 2, 0);
+    lv_obj_set_style_text_letter_space(name, 4, 0);
     lv_label_set_text(name, "Nathaniel");
-    lv_obj_align(name, LV_ALIGN_BOTTOM_MID, 0, -18);
+    lv_obj_align(name, LV_ALIGN_BOTTOM_MID, 0, -35);
 }

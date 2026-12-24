@@ -152,7 +152,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "retro-feed-data")
     parser.add_argument("--demo", action="store_true", help="Generate three offline sample frames")
-    parser.add_argument("--size", type=int, choices=(240, 466), default=240, help="Frame resolution; use 466 for the planned AMOLED")
+    parser.add_argument("--size", type=int, choices=(240, 466), default=466, help="Frame resolution (default 466)")
     parser.add_argument("--username", action="append", help="Limit to this profile; repeat for multiple profiles")
     parser.add_argument("--limit", type=int, default=32, help="Maximum feed size (1–64)")
     parser.add_argument("--watch", type=int, metavar="SECONDS", help="Refresh every N seconds (minimum 60)")

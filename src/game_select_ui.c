@@ -105,13 +105,13 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
     lv_obj_t *face = create_round_screen_background(screen);
 
     lv_obj_t *title = create_label(screen, "Select a game");
-    lv_obj_set_style_text_font(title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_32, 0);
     lv_obj_set_style_text_letter_space(title, 0, 0);
-    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 30);
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 58);
 
     lv_obj_t *list = lv_obj_create(screen);
     lv_obj_remove_style_all(list);
-    lv_obj_set_size(list, 168, 120);
+    lv_obj_set_size(list, 326, 240);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_AUTO);
     lv_obj_set_style_width(list, 4, LV_PART_SCROLLBAR);
@@ -121,9 +121,9 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
     lv_obj_set_flex_flow(list, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(list, 6, 0);
-    lv_obj_set_style_pad_column(list, 8, 0);
-    lv_obj_align(list, LV_ALIGN_CENTER, 0, 4);
+    lv_obj_set_style_pad_row(list, 12, 0);
+    lv_obj_set_style_pad_column(list, 16, 0);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, 8);
     lv_obj_set_gesture_bubble(list, false);
 
     static GameSelection selections[sizeof games / sizeof games[0]];
@@ -136,11 +136,11 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
             .settings = games[i].settings,
         };
         lv_obj_t *button = create_button(list, games[i].label, open_game, &selections[i]);
-        lv_obj_set_size(button, 76, 36);
+        lv_obj_set_size(button, 148, 70);
         lv_obj_set_style_pad_all(button, 0, 0);
         lv_obj_set_style_bg_color(button, lv_color_hex(RING), 0);
         lv_obj_t *label = lv_obj_get_child(button, 0);
-        lv_obj_set_width(label, 68);
+        lv_obj_set_width(label, 132);
         lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     }
     home_hold_attach(&home_hold, face, screens);
