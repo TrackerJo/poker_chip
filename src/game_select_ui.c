@@ -16,13 +16,6 @@ static const GameSettings euchre_settings = {
     .score_field_count = 1,
     .score_fields = {{.label = "Score", .min_value = 0, .max_value = INT_MAX}}};
 
-enum
-{
-    OH_HELL_BID,
-    OH_HELL_TRICKS,
-    OH_HELL_FIELD_COUNT
-};
-
 static int score_oh_hell_hand(const int values[MAX_SCORE_FIELDS])
 {
     int bid = values[OH_HELL_BID];

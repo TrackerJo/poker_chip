@@ -14,6 +14,7 @@ typedef enum {
     CRIBBAGE
 } GameKind;
 
+enum { OH_HELL_BID, OH_HELL_TRICKS, OH_HELL_FIELD_COUNT };
 enum { PINOCHLE_BID, PINOCHLE_POINTS, PINOCHLE_WINNER, PINOCHLE_FIELD_COUNT };
 
 typedef struct {

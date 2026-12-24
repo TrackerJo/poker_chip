@@ -100,6 +100,12 @@ static bool pinochle_needs_bid(const GameState *game)
     return true;
 }
 
+static bool oh_hell_bidding(const ScoreUi *ui)
+{
+    return ui->game->settings != NULL && ui->game->settings->kind == OH_HELL &&
+           ui->active_field == OH_HELL_BID;
+}
+
 static void score_ui_refresh(ScoreUi *ui)
 {
     const GameState *game = ui->game;
@@ -116,7 +122,9 @@ static void score_ui_refresh(ScoreUi *ui)
             lv_obj_t *tab = lv_obj_get_child(ui->field_tabs, (int32_t)field);
             bool visible = field < game->settings->score_field_count &&
                            !game->settings->score_fields[field].hidden;
-            if (game->settings->kind == PINOCHLE)
+            if (game->settings->kind == OH_HELL)
+                visible = field == ui->active_field;
+            else if (game->settings->kind == PINOCHLE)
             {
                 if (field == PINOCHLE_BID)
                     visible = needs_bid;
@@ -135,8 +143,10 @@ static void score_ui_refresh(ScoreUi *ui)
         }
     }
 
-    lv_label_set_text(lv_obj_get_child(ui->finish_hand_button, 0),
-                      needs_bid ? "Set Bet" : "Finish Hand");
+    const char *action = needs_bid ? "Set Bet" : "Finish Hand";
+    if (oh_hell_bidding(ui))
+        action = "Set Bid";
+    lv_label_set_text(lv_obj_get_child(ui->finish_hand_button, 0), action);
 
     if (game->active_player >= game->player_count)
     {
@@ -230,11 +240,42 @@ static void set_pinochle_bid(ScoreUi *ui)
     score_ui_refresh(ui);
 }
 
+static void set_oh_hell_bids(ScoreUi *ui)
+{
+    GameState *game = ui->game;
+    if (game->player_count == 0)
+    {
+        show_hand_status(ui, "No hand to finish");
+        return;
+    }
+
+    for (size_t player = 0; player < game->player_count; player++)
+    {
+        int bid;
+        if (!game_get_field(game, player, OH_HELL_BID, &bid))
+        {
+            game->active_player = player;
+            score_ui_refresh(ui);
+            show_hand_status(ui, "Enter a value (- for 0)");
+            return;
+        }
+    }
+
+    ui->active_field = OH_HELL_TRICKS;
+    score_ui_refresh(ui);
+}
+
 static void hand_action_clicked(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
     if (ui->hand_status_timer != NULL)
         return;
+
+    if (oh_hell_bidding(ui))
+    {
+        set_oh_hell_bids(ui);
+        return;
+    }
 
     if (pinochle_needs_bid(ui->game))
     {
