@@ -1,5 +1,0 @@
-{
-    "presets": [
-        { "id": "portfolio", "name": "Portfolio", "data": "https://example.com" }
-    ]
-}

@@ -16,4 +16,4 @@ retro-feed-data/
 __pycache__/
 *.pyc
 
-nfc-presets.json
+/nfc-presets.json
