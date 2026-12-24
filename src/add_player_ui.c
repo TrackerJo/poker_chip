@@ -16,8 +16,8 @@ static const struct
 
 static void open_game_select(lv_event_t *event)
 {
-    const UiScreens *screens = lv_event_get_user_data(event);
-    screens->open_screen(screens->game_select, 0);
+    const AddPlayerUi *ui = lv_event_get_user_data(event);
+    ui->screens->open_screen(ui->screens->game_select, 0);
 }
 
 static void show_name_keys(AddPlayerUi *ui, const char *letters)
