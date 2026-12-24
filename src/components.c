@@ -120,7 +120,7 @@ lv_obj_t *create_app_icon(lv_obj_t *parent, const lv_image_dsc_t *source,
     lv_obj_set_style_opa(tile, LV_OPA_70, LV_STATE_PRESSED);
     lv_obj_set_style_outline_width(tile, 4, LV_STATE_FOCUS_KEY);
     lv_obj_set_style_outline_color(tile, lv_color_white(), LV_STATE_FOCUS_KEY);
-    lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, data);
+    lv_obj_add_event_cb(tile, callback, LV_EVENT_SHORT_CLICKED, data);
 
     lv_obj_t *image = lv_image_create(tile);
     lv_image_set_src(image, source);
@@ -132,7 +132,7 @@ lv_obj_t *create_custom_icon_button(lv_obj_t *parent, const char *icon,
 {
     lv_obj_t *button = lv_button_create(parent);
     lv_obj_remove_style_all(button);
-    lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, data);
+    lv_obj_add_event_cb(button, callback, LV_EVENT_SHORT_CLICKED, data);
 
     lv_obj_t *label = lv_label_create(button);
     lv_label_set_text(label, icon);

@@ -855,7 +855,7 @@ void create_player_view(MusicUi *ui)
     ui->repeat_icon = lv_button_create(lower_controls_row);
     lv_obj_remove_style_all(ui->repeat_icon);
     lv_obj_set_size(ui->repeat_icon, ICON_BUTTON_MEDIUM_SIZE, ICON_BUTTON_MEDIUM_SIZE);
-    lv_obj_add_event_cb(ui->repeat_icon, repeat_icon_pressed, LV_EVENT_CLICKED, ui);
+    lv_obj_add_event_cb(ui->repeat_icon, repeat_icon_pressed, LV_EVENT_SHORT_CLICKED, ui);
 
     ui->repeat_glyph = lv_image_create(ui->repeat_icon);
     lv_obj_set_style_image_recolor_opa(ui->repeat_glyph, LV_OPA_COVER, 0);

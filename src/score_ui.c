@@ -371,7 +371,7 @@ static void open_leaderboard_view(lv_event_t *event)
         lv_obj_set_style_bg_color(row, lv_color_hex(LIGHT_BLUE), 0);
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
         lv_obj_set_user_data(row, player);
-        lv_obj_add_event_cb(row, select_player, LV_EVENT_CLICKED, ui);
+        lv_obj_add_event_cb(row, select_player, LV_EVENT_SHORT_CLICKED, ui);
 
         lv_obj_t *name = lv_label_create(row);
         lv_label_set_text(name, player->name);

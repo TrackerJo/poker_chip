@@ -300,15 +300,15 @@ static void create_name_keyboard(AddPlayerUi *ui)
     for (size_t i = 0; i < NAME_KEY_COUNT; i++)
     {
         lv_obj_t *key = create_name_key(keypad, "", key_font);
-        lv_obj_add_event_cb(key, name_key_clicked, LV_EVENT_CLICKED, ui);
+        lv_obj_add_event_cb(key, name_key_clicked, LV_EVENT_SHORT_CLICKED, ui);
         lv_obj_set_size(key, 105, 78);
         ui->name_keys[i] = key;
     }
 
     ui->space_key = create_name_key(ui->name_view, "Space", utility_font);
     lv_obj_t *delete_key = create_name_key(ui->name_view, LV_SYMBOL_BACKSPACE, utility_font);
-    lv_obj_add_event_cb(ui->space_key, name_space_clicked, LV_EVENT_CLICKED, ui);
-    lv_obj_add_event_cb(delete_key, name_delete_clicked, LV_EVENT_CLICKED, ui);
+    lv_obj_add_event_cb(ui->space_key, name_space_clicked, LV_EVENT_SHORT_CLICKED, ui);
+    lv_obj_add_event_cb(delete_key, name_delete_clicked, LV_EVENT_SHORT_CLICKED, ui);
     lv_obj_set_size(ui->space_key, 151, 50);
     lv_obj_set_size(delete_key, 89, 50);
     lv_obj_align(ui->space_key, LV_ALIGN_CENTER, -51, 111);
