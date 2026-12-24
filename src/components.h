@@ -23,6 +23,7 @@ typedef enum {
 #define ICON_BUTTON_MEDIUM_SIZE 86
 
 void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens);
+void home_hold_add_target(HomeHold *hold, lv_obj_t *target);
 void home_hold_create(HomeHold *hold, lv_obj_t *screen, const UiScreens *screens);
 void home_hold_start(HomeHold *hold, lv_indev_t *input);
 void home_hold_cancel(HomeHold *hold);

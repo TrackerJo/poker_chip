@@ -125,6 +125,8 @@ void game_select_ui_create(const UiScreens *screens, GameState *game, ScoreUi *s
     lv_obj_set_style_pad_column(list, 16, 0);
     lv_obj_align(list, LV_ALIGN_CENTER, 0, 8);
     lv_obj_set_gesture_bubble(list, true);
+    lv_obj_set_clickable(list, true);
+    home_hold_add_target(&home_hold, list);
 
     static GameSelection selections[sizeof games / sizeof games[0]];
     for (size_t i = 0; i < sizeof games / sizeof games[0]; i++)

@@ -82,15 +82,20 @@ static void home_hold_cancelled(lv_event_t *event)
     home_hold_cancel(lv_event_get_user_data(event));
 }
 
-void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens)
+void home_hold_add_target(HomeHold *hold, lv_obj_t *target)
 {
-    lv_obj_t *screen = lv_obj_get_screen(target);
-    home_hold_create(hold, screen, screens);
     lv_obj_add_event_cb(target, home_hold_started, LV_EVENT_LONG_PRESSED, hold);
     lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_RELEASED, hold);
     lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_PRESS_LOST, hold);
     lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_GESTURE, hold);
     lv_obj_add_event_cb(target, home_hold_cancelled, LV_EVENT_SCROLL_BEGIN, hold);
+}
+
+void home_hold_attach(HomeHold *hold, lv_obj_t *target, const UiScreens *screens)
+{
+    lv_obj_t *screen = lv_obj_get_screen(target);
+    home_hold_create(hold, screen, screens);
+    home_hold_add_target(hold, target);
     lv_obj_add_event_cb(screen, home_hold_cancelled, LV_EVENT_SCREEN_UNLOAD_START, hold);
 }
 
@@ -159,7 +164,7 @@ lv_obj_t *create_button_with_color(lv_obj_t *parent, const char *text,
                                    lv_event_cb_t callback, void *data, lv_color_t color)
 {
     lv_obj_t *button = lv_button_create(parent);
-    lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, data);
+    lv_obj_add_event_cb(button, callback, LV_EVENT_SHORT_CLICKED, data);
 
     lv_obj_t *label = lv_label_create(button);
     lv_label_set_text(label, text);

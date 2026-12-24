@@ -16,6 +16,7 @@ typedef struct {
     lv_obj_t *welcome;
     lv_obj_t *retro;
     lv_obj_t *music;
+    lv_obj_t *nfc;
     void (*open_screen)(lv_obj_t *destination, uint32_t dissolve_ms);
 } UiScreens;
 

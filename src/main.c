@@ -13,6 +13,8 @@
 #include "retro_app_ui.h"
 #include "music_ui.h"
 #include "music_service.h"
+#include "nfc_service.h"
+#include "nfc_ui.h"
 
 #ifndef POKER_CHIP_RETRO_FEED_DIR
 #define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
@@ -50,6 +52,7 @@ int main(void)
         .score = lv_obj_create(NULL),
         .retro = lv_obj_create(NULL),
         .music = lv_obj_create(NULL),
+        .nfc = lv_obj_create(NULL),
         .open_screen = open_screen,
     };
     score_ui_create(&score_ui, &screens);
@@ -75,6 +78,8 @@ int main(void)
 
     music_ui_create(&music_ui, &screens);
 
+    NFCUi nfc_ui = {.screens = &screens};
+    nfc_ui_create(&nfc_ui, &screens);
     RetroAppUi retro_ui;
     const char *feed_directory = getenv("POKER_CHIP_RETRO_FEED_DIR");
     retro_app_ui_create(&retro_ui, &screens,
@@ -87,10 +92,13 @@ int main(void)
     {
         music_ui_check_playlists(&music_ui);
         music_ui_check_tracks(&music_ui);
+        nfc_ui_check_presets(&nfc_ui);
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
     music_service_shutdown();
+    nfc_service_shutdown();
+
     curl_global_cleanup();
     game_destroy(&game);
 

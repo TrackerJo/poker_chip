@@ -26,6 +26,7 @@ add_executable(main
     src/add_player_ui.c
     src/simulator/api.c
     src/simulator/music_service.c
+    src/simulator/nfc_service.c
     src/score_ui.c
     src/scoreboard_podium_48.c
     src/ui_display_94.c
@@ -41,6 +42,7 @@ add_executable(main
     src/retro_feed_ui.c
     src/retro_feed_files.c
     src/music_ui.c
+    src/nfc_ui.c
     src/music_repeat_icons.c
 )
 target_include_directories(main PRIVATE

@@ -363,6 +363,8 @@ static void build_tracks_list(MusicUi *ui)
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(list, 8, 0);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    lv_obj_set_clickable(list, true);
+    home_hold_add_target(&ui->home_hold, list);
 
     for (size_t index = 0; index < ui->tracks.count; index++)
     {
@@ -382,7 +384,7 @@ static void build_tracks_list(MusicUi *ui)
         lv_obj_add_event_cb(
             row,
             track_selected,
-            LV_EVENT_CLICKED,
+            LV_EVENT_SHORT_CLICKED,
             ui);
 
         lv_obj_t *name = lv_label_create(row);
@@ -608,6 +610,8 @@ static void build_playlists_list(MusicUi *ui)
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(list, 8, 0);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    lv_obj_set_clickable(list, true);
+    home_hold_add_target(&ui->home_hold, list);
 
     for (size_t index = 0; index < ui->playlists.count; index++)
     {
@@ -623,7 +627,7 @@ static void build_playlists_list(MusicUi *ui)
         lv_obj_add_event_cb(
             row,
             playlist_selected,
-            LV_EVENT_CLICKED,
+            LV_EVENT_SHORT_CLICKED,
             ui);
 
         lv_obj_t *name = lv_label_create(row);

@@ -82,7 +82,7 @@ typedef enum
     PLAYLISTS_LOADING,
     PLAYLISTS_READY,
     PLAYLISTS_ERROR
-} LoadState;
+} MusicLoadState;
 
 typedef enum
 {
@@ -104,7 +104,7 @@ typedef struct
 
 typedef struct
 {
-    LoadState state;
+    MusicLoadState state;
     MusicLoadError error;
     Playlist items[MAX_PLAYLISTS];
     size_t count;
@@ -119,7 +119,7 @@ typedef struct
 
 typedef struct
 {
-    LoadState state;
+    MusicLoadState state;
     MusicLoadError error;
     PlaylistTrack items[MAX_PLAYLIST_TRACKS];
     size_t count;
