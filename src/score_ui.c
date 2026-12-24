@@ -110,7 +110,7 @@ static void score_ui_refresh(ScoreUi *ui)
 {
     const GameState *game = ui->game;
     bool multiple_fields = has_multiple_fields(ui);
-    bool needs_bid = pinochle_needs_bid(game);
+    bool needs_bid = pinochle_needs_bid(game) || oh_hell_bidding(ui);
     lv_obj_set_hidden(ui->field_tabs, !multiple_fields);
     lv_obj_set_hidden(ui->hand_status, !multiple_fields);
     lv_obj_set_hidden(ui->finish_hand_button, !multiple_fields);
@@ -143,9 +143,7 @@ static void score_ui_refresh(ScoreUi *ui)
         }
     }
 
-    const char *action = needs_bid ? "Set Bet" : "Finish Hand";
-    if (oh_hell_bidding(ui))
-        action = "Set Bid";
+    const char *action = needs_bid ? "Set Bid" : "Finish Hand";
     lv_label_set_text(lv_obj_get_child(ui->finish_hand_button, 0), action);
 
     if (game->active_player >= game->player_count)
@@ -528,10 +526,10 @@ static void draw_euchre_buttons(ScoreUi *ui)
 static void draw_trump_buttons(ScoreUi *ui)
 {
     ui->trump_icon = create_custom_icon_button(
-        ui->score_view, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
+        ui->bottom_row, "♥", open_trump_view, ui, lv_color_hex(0xD32F2F), REGULAR);
+    lv_obj_move_to_index(ui->trump_icon, 0);
     lv_obj_set_style_text_font(ui->trump_icon, &card_suits_48, LV_PART_MAIN);
-    lv_obj_set_size(ui->trump_icon, 85, 85);
-    lv_obj_align(ui->trump_icon, LV_ALIGN_BOTTOM_MID, 0, -16);
+    lv_obj_set_size(ui->trump_icon, 65, 85);
 }
 
 static void style_round_control(lv_obj_t *button)
@@ -558,6 +556,12 @@ static lv_obj_t *create_score_step_button(lv_obj_t *parent, const char *symbol,
     lv_obj_add_event_cb(button, released, LV_EVENT_RELEASED, ui);
     lv_obj_add_event_cb(button, released, LV_EVENT_PRESS_LOST, ui);
     return button;
+}
+
+static void end_icon_pressed(lv_event_t *event)
+{
+    ScoreUi *ui = lv_event_get_user_data(event);
+    ui->screens->open_screen(ui->screens->home, 0);
 }
 
 void score_ui_load(ScoreUi *ui)
@@ -674,14 +678,28 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     lv_obj_set_style_bg_color(ui->finish_hand_button, lv_color_hex(DARK_BLUE), 0);
     lv_obj_set_style_shadow_width(ui->finish_hand_button, 0, 0);
 
+    ui->bottom_row = lv_obj_create(ui->score_view);
+    lv_obj_remove_style_all(ui->bottom_row);
+    lv_obj_set_clickable(ui->bottom_row, false);
+    lv_obj_set_scrollable(ui->bottom_row, false);
+    lv_obj_set_size(ui->bottom_row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(ui->bottom_row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui->bottom_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(ui->bottom_row, 4, 0);
+
+    ui->end_icon = create_icon_button(ui->bottom_row, LV_SYMBOL_STOP, end_icon_pressed, ui, REGULAR);
+    lv_obj_set_size(ui->end_icon, 65, 85);
+    lv_obj_align(ui->bottom_row, LV_ALIGN_CENTER, 0, 179);
+
     create_leaderboard_view(screen, ui);
     create_trump_view(screen, ui);
 
     home_hold_create(&ui->home_hold, screen, screens);
     ui->player_label = caption;
     ui->score_label = score;
-
     score_ui_refresh(ui);
+
 
     lv_obj_add_event_cb(ui->score_view, score_face_pressed, LV_EVENT_PRESSED, ui);
     lv_obj_add_event_cb(ui->score_view, score_face_pressing, LV_EVENT_PRESSING, ui);

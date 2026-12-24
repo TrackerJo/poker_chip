@@ -18,6 +18,7 @@ typedef struct {
     lv_obj_t *added_label;
     lv_obj_t *minus_icon;
     lv_obj_t *plus_icon;
+    lv_obj_t *end_icon;
     lv_obj_t *leaderboard_icon;
     HomeHold home_hold;
     lv_point_t press_origin;
@@ -33,6 +34,7 @@ typedef struct {
     lv_obj_t *trump_view;
     lv_obj_t *action_row;
     lv_obj_t *trump_icon;
+    lv_obj_t *bottom_row;
 } ScoreUi;
 
 void score_ui_create(ScoreUi *ui, const UiScreens *screens);
