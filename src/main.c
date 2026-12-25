@@ -14,6 +14,7 @@
 #include "music_ui.h"
 #include "music_service.h"
 #include "nfc_service.h"
+#include "score_service.h"
 #include "nfc_ui.h"
 
 #ifndef POKER_CHIP_RETRO_FEED_DIR
@@ -28,11 +29,76 @@ static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
     lv_screen_load(destination);
 }
 
+typedef struct
+{
+    ScoreUi *ui;
+    GameState saved_game;
+    bool resume_allowed;
+    bool open_requested;
+} ScoreAppLaunch;
+
+static void open_score_app(lv_event_t *event)
+{
+    ScoreAppLaunch *launch = lv_event_get_user_data(event);
+    const UiScreens *screens = launch->ui->screens;
+    if (launch->ui->session_active)
+    {
+        screens->open_screen(screens->score, 0);
+        return;
+    }
+
+    launch->open_requested = true;
+    launch->resume_allowed = false;
+    if (launch->saved_game.load_state != SCORES_LOADING)
+    {
+        game_destroy(&launch->saved_game);
+        score_service_fetch_game(&launch->saved_game);
+    }
+}
+
+static void check_saved_game(ScoreAppLaunch *launch)
+{
+    GameState *saved = &launch->saved_game;
+    if (saved->load_state == SCORES_IDLE)
+        return;
+
+    ScoreUi *ui = launch->ui;
+    const UiScreens *screens = ui->screens;
+    lv_obj_t *current = lv_screen_active();
+    if (current != screens->welcome && current != screens->home)
+        launch->resume_allowed = false;
+    if (current != screens->home)
+        launch->open_requested = false;
+
+    if (saved->load_state == SCORES_LOADING && !score_service_check_game(saved))
+        return;
+
+    bool requested = launch->open_requested;
+    bool resume = launch->resume_allowed && ui->game->settings == NULL;
+    launch->open_requested = false;
+    launch->resume_allowed = false;
+
+    if (saved->load_state == SCORES_READY && saved->settings != NULL && (requested || resume))
+    {
+        game_destroy(ui->game);
+        *ui->game = *saved;
+        *saved = (GameState){0};
+        score_ui_load(ui);
+        screens->open_screen(screens->score, 0);
+        return;
+    }
+
+    game_destroy(saved);
+    if (requested)
+        screens->open_screen(screens->game_select, 0);
+}
+
 int main(void)
 {
     curl_global_init(CURL_GLOBAL_DEFAULT);
     GameState game = {0};
     ScoreUi score_ui = {.game = &game};
+    ScoreAppLaunch score_launch = {.ui = &score_ui, .resume_allowed = true};
 
     SDL_SetMainReady();
     lv_init();
@@ -54,6 +120,8 @@ int main(void)
         .music = lv_obj_create(NULL),
         .nfc = lv_obj_create(NULL),
         .open_screen = open_screen,
+        .open_score = open_score_app,
+        .open_score_data = &score_launch,
     };
     score_ui_create(&score_ui, &screens);
     AddPlayerUi add_player_ui = {.game = &game};
@@ -87,19 +155,24 @@ int main(void)
 
     lv_sdl_window_set_title(display, "Poker Chip");
     lv_sdl_mouse_create();
+    score_service_fetch_game(&score_launch.saved_game);
 
     while (lv_display_get_default() != NULL)
     {
+        check_saved_game(&score_launch);
         music_ui_check_playlists(&music_ui);
         music_ui_check_tracks(&music_ui);
         nfc_ui_check_presets(&nfc_ui);
+        score_ui_check_storage(&score_ui);
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
     music_service_shutdown();
     nfc_service_shutdown();
+    score_service_shutdown();
 
     curl_global_cleanup();
+    game_destroy(&score_launch.saved_game);
     game_destroy(&game);
 
     return EXIT_SUCCESS;

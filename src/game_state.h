@@ -5,6 +5,7 @@
 #include <stddef.h>
 
 #include "game_settings.h"
+#include "score_types.h"
 
 enum { MAX_PLAYERS = 8, MAX_PLAYER_NAME_LENGTH = 64 };
 
@@ -39,6 +40,8 @@ typedef struct {
     size_t total_player_count;
     size_t active_player;
     GameHand *last_hand;
+    ScoreLoadState load_state;
+    ScoreLoadError load_error;
 } GameState;
 
 typedef enum {

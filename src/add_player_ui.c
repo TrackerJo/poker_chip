@@ -169,6 +169,11 @@ static void start_scoring(lv_event_t *event)
         return;
     }
 
+    if (!score_service_save_game(ui->game))
+    {
+        lv_label_set_text(ui->status, "Couldn't queue save");
+        return;
+    }
     ui->screens->open_screen(ui->screens->score, 0);
 }
 

@@ -25,7 +25,9 @@ void home_ui_create(const UiScreens *screens)
     lv_obj_t *screen = screens->home;
     create_round_screen_background(screen);
 
-    lv_obj_t *score_app_icon = create_app_icon(screen, &score_icon, open_game_select, (void *)screens);
+    lv_event_cb_t open_score = screens->open_score ? screens->open_score : open_game_select;
+    void *score_data = screens->open_score ? screens->open_score_data : (void *)screens;
+    lv_obj_t *score_app_icon = create_app_icon(screen, &score_icon, open_score, score_data);
     lv_obj_align(score_app_icon, LV_ALIGN_CENTER, -74, -109);
 
     lv_obj_t *music_app_icon = create_app_icon(screen, &music_icon, open_music, (void *)screens);

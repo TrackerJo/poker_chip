@@ -4,6 +4,7 @@
 #include "game_state.h"
 #include "ui_screens.h"
 #include "components.h"
+#include "score_service.h"
 
 typedef struct {
     GameState *game;
@@ -24,6 +25,8 @@ typedef struct {
     lv_point_t press_origin;
     int drag_start_score;
     bool drag_scoring;
+    bool score_dirty;
+    bool session_active;
     int minus_hold_delay;
     int plus_hold_delay;
     bool holding_minus_icon;
@@ -39,5 +42,6 @@ typedef struct {
 
 void score_ui_create(ScoreUi *ui, const UiScreens *screens);
 void score_ui_load(ScoreUi *ui);
+void score_ui_check_storage(ScoreUi *ui);
 
 #endif

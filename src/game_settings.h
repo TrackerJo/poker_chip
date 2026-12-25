@@ -33,4 +33,8 @@ typedef struct {
     int (*score_hand)(const int values[MAX_SCORE_FIELDS]);
 } GameSettings;
 
+const GameSettings *game_settings_for_kind(GameKind kind);
+const GameSettings *game_settings_for_key(const char *key);
+const char *game_settings_key_for_kind(GameKind kind);
+
 #endif

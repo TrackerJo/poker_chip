@@ -4,6 +4,8 @@
 #include "game_state.h"
 #include "ui_screens.h"
 #include "components.h"
+    #include "score_service.h"
+
 
 enum { NAME_KEY_COUNT = 6 };
 

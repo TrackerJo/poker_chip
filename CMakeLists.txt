@@ -27,11 +27,13 @@ add_executable(main
     src/simulator/api.c
     src/simulator/music_service.c
     src/simulator/nfc_service.c
+    src/simulator/score_service.c
     src/score_ui.c
     src/scoreboard_podium_48.c
     src/ui_display_94.c
     src/card_suits_94.c
     src/card_suits_48.c
+    src/game_settings.c
     src/game_state.c
     src/welcome_ui.c
     src/mountains.c

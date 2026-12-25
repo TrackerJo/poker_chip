@@ -36,11 +36,24 @@ static void clear_hand_status(lv_timer_t *timer)
         lv_obj_set_hidden(ui->action_row, false);
 }
 
+static void save_dirty_score(ScoreUi *ui)
+{
+    if (ui->score_dirty && !lv_obj_has_state(ui->end_icon, LV_STATE_DISABLED) &&
+        score_service_save_game(ui->game))
+    {
+        ui->score_dirty = false;
+    }
+}
+
 static void score_press_ended(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
+    lv_event_code_t code = lv_event_get_code(event);
+    if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST)
+        save_dirty_score(ui);
+
     home_hold_cancel(&ui->home_hold);
-    if (lv_event_get_code(event) == LV_EVENT_SCREEN_UNLOAD_START && ui->hand_status_timer != NULL)
+    if (code == LV_EVENT_SCREEN_UNLOAD_START && ui->hand_status_timer != NULL)
         clear_hand_status(ui->hand_status_timer);
 
     lv_obj_set_hidden(ui->added_label, true);
@@ -49,13 +62,13 @@ static void score_press_ended(lv_event_t *event)
     lv_obj_set_hidden(ui->action_row, ui->hand_status_timer != NULL);
     lv_obj_set_hidden(ui->field_tabs, !has_multiple_fields(ui));
 
-    lv_obj_set_hidden(ui->hand_status, !has_multiple_fields(ui));
+    lv_obj_set_hidden(ui->hand_status, !has_multiple_fields(ui) && ui->hand_status_timer == NULL);
 }
 
 static void home_hold_started(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
-    if (!ui->drag_scoring)
+    if (!ui->drag_scoring && !lv_obj_has_state(ui->end_icon, LV_STATE_DISABLED))
         home_hold_start(&ui->home_hold, lv_event_get_indev(event));
 }
 
@@ -112,7 +125,7 @@ static void score_ui_refresh(ScoreUi *ui)
     bool multiple_fields = has_multiple_fields(ui);
     bool needs_bid = pinochle_needs_bid(game) || oh_hell_bidding(ui);
     lv_obj_set_hidden(ui->field_tabs, !multiple_fields);
-    lv_obj_set_hidden(ui->hand_status, !multiple_fields);
+    lv_obj_set_hidden(ui->hand_status, !multiple_fields && ui->hand_status_timer == NULL);
     lv_obj_set_hidden(ui->finish_hand_button, !multiple_fields);
     lv_obj_align(ui->action_row, LV_ALIGN_CENTER, 0, 101);
     if (multiple_fields)
@@ -206,11 +219,15 @@ static void create_field_tabs(ScoreUi *ui)
 
 static void show_hand_status(ScoreUi *ui, const char *message)
 {
-    ui->hand_status_timer = lv_timer_create(clear_hand_status, HAND_STATUS_TIME_MS, ui);
+    if (ui->hand_status_timer == NULL)
+        ui->hand_status_timer = lv_timer_create(clear_hand_status, HAND_STATUS_TIME_MS, ui);
+    else
+        lv_timer_reset(ui->hand_status_timer);
     if (ui->hand_status_timer != NULL)
     {
         lv_label_set_text(ui->hand_status, message);
         lv_obj_align_to(ui->hand_status, ui->action_row, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_hidden(ui->hand_status, false);
         lv_obj_set_hidden(ui->action_row, true);
     }
 }
@@ -272,12 +289,14 @@ static void hand_action_clicked(lv_event_t *event)
     if (oh_hell_bidding(ui))
     {
         set_oh_hell_bids(ui);
+        score_service_save_game(ui->game);
         return;
     }
 
     if (pinochle_needs_bid(ui->game))
     {
         set_pinochle_bid(ui);
+        score_service_save_game(ui->game);
         return;
     }
 
@@ -288,6 +307,7 @@ static void hand_action_clicked(lv_event_t *event)
         ui->active_field = 0;
         score_ui_refresh(ui);
         show_hand_status(ui, "Hand saved");
+        score_service_save_game(ui->game);
         break;
     case FINISH_HAND_MISSING_FIELD:
         ui->game->active_player = missing_player;
@@ -320,6 +340,7 @@ static void show_score_view(ScoreUi *ui)
 static void score_screen_loading(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
+    ui->session_active = true;
     show_score_view(ui);
     home_hold_cancel(&ui->home_hold);
     score_ui_refresh(ui);
@@ -561,12 +582,43 @@ static lv_obj_t *create_score_step_button(lv_obj_t *parent, const char *symbol,
 static void end_icon_pressed(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
-    ui->screens->open_screen(ui->screens->home, 0);
+    if (score_service_end_game())
+    {
+        home_hold_cancel(&ui->home_hold);
+        lv_obj_add_state(ui->end_icon, LV_STATE_DISABLED);
+    }
+}
+
+void score_ui_check_storage(ScoreUi *ui)
+{
+    ScoreStorageResult result = score_service_check_storage();
+    if (result == SCORE_STORAGE_ENDED)
+    {
+        ui->score_dirty = false;
+        ui->session_active = false;
+    }
+    if (result == SCORE_STORAGE_ENDED || result == SCORE_STORAGE_END_FAILED)
+        lv_obj_remove_state(ui->end_icon, LV_STATE_DISABLED);
+
+    if (result == SCORE_STORAGE_SAVE_FAILED || result == SCORE_STORAGE_END_FAILED)
+    {
+        const char *message = result == SCORE_STORAGE_SAVE_FAILED ? "Couldn't save game" : "Couldn't end game";
+        if (lv_screen_active() == ui->screens->score)
+            show_hand_status(ui, message);
+        else
+            fprintf(stderr, "%s\n", message);
+    }
+    else if (result == SCORE_STORAGE_ENDED && lv_screen_active() == ui->screens->score)
+    {
+        ui->screens->open_screen(ui->screens->home, 0);
+    }
 }
 
 void score_ui_load(ScoreUi *ui)
 {
     ui->active_field = 0;
+    ui->score_dirty = false;
+    ui->session_active = false;
     if (ui->trump_icon != NULL)
     {
         lv_obj_delete(ui->trump_icon);
@@ -700,7 +752,6 @@ void score_ui_create(ScoreUi *ui, const UiScreens *screens)
     ui->score_label = score;
     score_ui_refresh(ui);
 
-
     lv_obj_add_event_cb(ui->score_view, score_face_pressed, LV_EVENT_PRESSED, ui);
     lv_obj_add_event_cb(ui->score_view, score_face_pressing, LV_EVENT_PRESSING, ui);
     lv_obj_add_event_cb(ui->score_view, score_face_clicked, LV_EVENT_SHORT_CLICKED, ui);
@@ -724,7 +775,10 @@ static void change_score_field(ScoreUi *ui, int change)
     game_get_field(game, player, ui->active_field, &current);
     int value = (int)LV_CLAMP(field->min_value, (int64_t)current + change, field->max_value);
     if (game_set_field(game, player, ui->active_field, value))
+    {
+        ui->score_dirty = true;
         refresh_score_value(ui);
+    }
 }
 
 static void score_face_clicked(lv_event_t *event)
@@ -739,6 +793,7 @@ static void score_face_clicked(lv_event_t *event)
         lv_point_t point;
         lv_indev_get_point(input, &point);
         change_score_field(ui, point.x < DISPLAY_SIZE / 2 ? -1 : 1);
+        save_dirty_score(ui);
     }
 }
 
@@ -783,6 +838,7 @@ static void plus_icon_held_ended(lv_event_t *event)
     ScoreUi *ui = lv_event_get_user_data(event);
     ui->holding_plus_icon = false;
     ui->plus_hold_delay = 0;
+    save_dirty_score(ui);
 }
 
 static void minus_icon_held_ended(lv_event_t *event)
@@ -791,6 +847,7 @@ static void minus_icon_held_ended(lv_event_t *event)
 
     ui->holding_minus_icon = false;
     ui->minus_hold_delay = 0;
+    save_dirty_score(ui);
 }
 
 static void score_face_pressed(lv_event_t *event)
@@ -855,6 +912,7 @@ static void score_face_pressing(lv_event_t *event)
                               field->max_value);
     if (game_set_field(ui->game, player, ui->active_field, score))
     {
+        ui->score_dirty = true;
         refresh_score_value(ui);
         int change = score - ui->drag_start_score;
         lv_label_set_text_fmt(ui->added_label, change < 0 ? "%d" : "+%d", change);

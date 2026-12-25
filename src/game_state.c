@@ -1,4 +1,5 @@
 #include "game_state.h"
+#include "score_service.h"
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
