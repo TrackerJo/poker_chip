@@ -16,6 +16,7 @@
 #include "nfc_service.h"
 #include "score_service.h"
 #include "nfc_ui.h"
+#include "alarm_ui.h"
 #include "voice_ui.h"
 #include "voice_service.h"
 
@@ -34,6 +35,7 @@ static void open_screen(lv_obj_t *destination, uint32_t dissolve_ms)
 typedef struct
 {
     ScoreUi *ui;
+    AlarmUi *alarms;
     GameState saved_game;
     bool resume_allowed;
     bool open_requested;
@@ -93,6 +95,25 @@ static void check_saved_game(ScoreAppLaunch *launch)
     game_destroy(saved);
     if (requested)
         screens->open_screen(screens->game_select, 0);
+    else if (resume && launch->alarms->state.count)
+        screens->open_screen(screens->alarm, 0);
+}
+
+static int SDLCALL watch_wake(void *data, SDL_Event *event)
+{
+    if (event->type == SDL_APP_DIDENTERFOREGROUND ||
+        (event->type == SDL_WINDOWEVENT && event->window.event == SDL_WINDOWEVENT_RESTORED))
+        SDL_AtomicSet(data, 1);
+    return 1;
+}
+
+static void resume_session(ScoreAppLaunch *launch)
+{
+    const UiScreens *screens = launch->ui->screens;
+    if (launch->ui->session_active)
+        screens->open_screen(screens->score, 0);
+    else if (launch->saved_game.load_state == SCORES_IDLE && launch->alarms->state.count)
+        screens->open_screen(screens->alarm, 0);
 }
 
 int main(void)
@@ -100,7 +121,8 @@ int main(void)
     curl_global_init(CURL_GLOBAL_DEFAULT);
     GameState game = {0};
     ScoreUi score_ui = {.game = &game};
-    ScoreAppLaunch score_launch = {.ui = &score_ui, .resume_allowed = true};
+    AlarmUi alarm_ui = {0};
+    ScoreAppLaunch score_launch = {.alarms = &alarm_ui, .ui = &score_ui, .resume_allowed = true};
 
     SDL_SetMainReady();
     lv_init();
@@ -120,6 +142,7 @@ int main(void)
         .score = lv_obj_create(NULL),
         .retro = lv_obj_create(NULL),
         .music = lv_obj_create(NULL),
+        .alarm = lv_obj_create(NULL),
         .voice = lv_obj_create(NULL),
         .nfc = lv_obj_create(NULL),
         .open_screen = open_screen,
@@ -149,6 +172,7 @@ int main(void)
 
     music_ui_create(&music_ui, &screens);
 
+    alarm_ui_create(&alarm_ui, &screens);
     VoiceUi voice_ui = {0};
     voice_ui_create(&voice_ui, &screens);
 
@@ -163,8 +187,12 @@ int main(void)
     lv_sdl_mouse_create();
     score_service_fetch_game(&score_launch.saved_game);
 
+    SDL_atomic_t wake = {0};
+    SDL_AddEventWatch(watch_wake, &wake);
     while (lv_display_get_default() != NULL)
     {
+        if (SDL_AtomicSet(&wake, 0))
+            resume_session(&score_launch);
         check_saved_game(&score_launch);
         music_ui_check_playlists(&music_ui);
         music_ui_check_tracks(&music_ui);
@@ -173,6 +201,8 @@ int main(void)
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
+    SDL_DelEventWatch(watch_wake, &wake);
+    alarm_service_shutdown();
     voice_service_reset();
     music_service_shutdown();
     nfc_service_shutdown();

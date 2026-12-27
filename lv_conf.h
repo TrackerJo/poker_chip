@@ -2,7 +2,8 @@
 #define LV_CONF_H
 
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565
-#define LV_MEM_SIZE (128 * 1024U)
+/* The simulator keeps all app screens and their styles resident. */
+#define LV_MEM_SIZE (256 * 1024U)
 #define LV_FONT_MONTSERRAT_20 1
 #define LV_FONT_MONTSERRAT_24 1
 #define LV_FONT_MONTSERRAT_28 1

@@ -8,5 +8,6 @@ LV_IMAGE_DECLARE(voice_notes_icon);
 LV_IMAGE_DECLARE(music_icon);
 LV_IMAGE_DECLARE(golf_icon);
 LV_IMAGE_DECLARE(nfc_icon);
+LV_IMAGE_DECLARE(alarm_icon);
 
 #endif

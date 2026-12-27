@@ -18,6 +18,7 @@ typedef struct {
     lv_obj_t *music;
     lv_obj_t *nfc;
     lv_obj_t *voice;
+    lv_obj_t *alarm;
     void (*open_screen)(lv_obj_t *destination, uint32_t dissolve_ms);
     lv_event_cb_t open_score;
     void *open_score_data;

@@ -21,6 +21,8 @@ target_link_libraries(lvgl PRIVATE SDL2::SDL2)
 
 add_executable(main
     src/main.c
+    src/alarm_ui.c
+    src/simulator/alarm_service.c
     src/home_ui.c
     src/game_select_ui.c
     src/add_player_ui.c
@@ -125,3 +127,16 @@ add_executable(voice_test EXCLUDE_FROM_ALL
 )
 target_include_directories(voice_test PRIVATE src)
 target_link_libraries(voice_test PRIVATE lvgl SDL2::SDL2)
+
+add_executable(alarm_test EXCLUDE_FROM_ALL
+    tests/alarm_test.c
+    src/home_ui.c
+    src/components.c
+    src/ui_display_94.c
+    src/ui_playback_62.c
+    src/app_icons.c
+    src/alarm_ui.c
+    src/simulator/alarm_service.c
+)
+target_include_directories(alarm_test PRIVATE src)
+target_link_libraries(alarm_test PRIVATE lvgl SDL2::SDL2)

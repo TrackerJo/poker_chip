@@ -72,6 +72,11 @@ for (const [name,[bg,art]] of Object.entries(icons)) {
   writeFileSync('assets/app-icons/'+name+'.png',img.asPng());
   apps += descriptor(name+'_icon',img);
 }
+const clock = readFileSync('tools/ui-assets/clock.png').toString('base64');
+const alarm = raster(96,96,'0 0 64 64',
+  `<image width="64" height="64" href="data:image/png;base64,${clock}"/>`);
+writeFileSync('assets/app-icons/alarm.png',alarm.asPng());
+apps += descriptor('alarm_icon',alarm);
 writeFileSync('src/app_icons.c',apps);
 
 // Bake the circular crop into RGB565 so the welcome screen needs no runtime mask.

@@ -22,9 +22,19 @@ npm --prefix tools/ui-assets run generate
 cmake --build build --target run
 ```
 
-The generator draws the five launcher icons at 96 × 96 and writes both PNG previews and LVGL RGB565 data. It also builds the repeat icons, podium and font subsets from the LVGL submodule's font files. The 94 px display font covers score digits, signs and “Hello”. Extend the glyph selection before using it for other text. General text uses Montserrat sizes enabled in `lv_conf.h`.
+The generator draws the six launcher icons at 96 × 96 and writes both PNG previews and LVGL RGB565 data. It also builds the repeat icons, podium and font subsets from the LVGL submodule's font files. The 94 px display font covers score digits, signs and “Hello”. Extend the glyph selection before using it for other text. General text uses Montserrat sizes enabled in `lv_conf.h`.
 
 For the ESP32-S3 build, include the generated C assets listed in the simulator target in `CMakeLists.txt` and match the LVGL font settings. Display and touch drivers still need to be validated on hardware.
+
+## Alarms
+
+Tap the purple clock to start a 30-second, 1-minute or 5-minute alarm, repeat one of the last three custom durations that differ from the presets, or set a custom time from 00:01 to 99:59. Pomodoro starts a 25-minute focus period. Tap Break when it finishes to start a five-minute break.
+
+Use Add to run up to eight alarms at once. The arrows cycle through alarms. Cancel or Dismiss removes only the displayed alarm. Hold to return home. Alarms chime in the background and remain available until dismissed.
+
+The simulator stores deadlines and recent durations in `alarms.txt` in its working directory. Startup and window restore prioritize an active game, then alarms. Alarms that expire while the simulator is closed chime when it next runs.
+
+Run `cmake --build build --target alarm_test && ./build/alarm_test` to test the alarm screen with dummy audio.
 
 ## Voice notes
 
