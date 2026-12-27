@@ -45,6 +45,9 @@ add_executable(main
     src/retro_feed_files.c
     src/music_ui.c
     src/nfc_ui.c
+    src/voice_ui.c
+    src/simulator/voice_service.c
+    src/simulator/friend_service.c
     src/music_repeat_icons.c
 )
 target_include_directories(main PRIVATE
@@ -109,3 +112,16 @@ add_executable(music_load_test EXCLUDE_FROM_ALL
 )
 target_include_directories(music_load_test PRIVATE src ${CJSON_INCLUDE_DIR})
 target_link_libraries(music_load_test PRIVATE lvgl SDL2::SDL2 ${CJSON_LIBRARY})
+
+add_executable(voice_test EXCLUDE_FROM_ALL
+    tests/voice_test.c
+    src/home_ui.c
+    src/components.c
+    src/ui_playback_62.c
+    src/app_icons.c
+    src/voice_ui.c
+    src/simulator/voice_service.c
+    src/simulator/friend_service.c
+)
+target_include_directories(voice_test PRIVATE src)
+target_link_libraries(voice_test PRIVATE lvgl SDL2::SDL2)

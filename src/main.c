@@ -16,6 +16,8 @@
 #include "nfc_service.h"
 #include "score_service.h"
 #include "nfc_ui.h"
+#include "voice_ui.h"
+#include "voice_service.h"
 
 #ifndef POKER_CHIP_RETRO_FEED_DIR
 #define POKER_CHIP_RETRO_FEED_DIR "retro-feed-data"
@@ -118,6 +120,7 @@ int main(void)
         .score = lv_obj_create(NULL),
         .retro = lv_obj_create(NULL),
         .music = lv_obj_create(NULL),
+        .voice = lv_obj_create(NULL),
         .nfc = lv_obj_create(NULL),
         .open_screen = open_screen,
         .open_score = open_score_app,
@@ -146,6 +149,9 @@ int main(void)
 
     music_ui_create(&music_ui, &screens);
 
+    VoiceUi voice_ui = {0};
+    voice_ui_create(&voice_ui, &screens);
+
     NFCUi nfc_ui = {.screens = &screens};
     nfc_ui_create(&nfc_ui, &screens);
     RetroAppUi retro_ui;
@@ -167,6 +173,7 @@ int main(void)
         uint32_t delay_ms = lv_timer_handler();
         SDL_Delay(delay_ms == LV_NO_TIMER_READY ? LV_DEF_REFR_PERIOD : delay_ms);
     }
+    voice_service_reset();
     music_service_shutdown();
     nfc_service_shutdown();
     score_service_shutdown();

@@ -26,6 +26,18 @@ The generator draws the five launcher icons at 96 × 96 and writes both PNG prev
 
 For the ESP32-S3 build, include the generated C assets listed in the simulator target in `CMakeLists.txt` and match the LVGL font settings. Display and touch drivers still need to be validated on hardware.
 
+## Voice notes
+
+Open Voice Notes and tap the red circle to record up to 10 seconds. Pause and resume as needed. Stop opens the friend picker. Use the arrows to page through friends, tap initials to toggle recipients, then tap the checkmark to queue the note. Play previews the recording. The X or returning home discards an unsaved recording.
+
+The simulator uses files relative to its working directory.
+
+- `friends.txt` replaces the five sample friends. Use one unique positive numeric ID and name per line, such as `1 Alex` or `2 Maya Chen`. Up to 64 friends are supported.
+- `voice-notes/outbox/note-*/` contains `note.wav` and `recipients.txt` with one ID per line. Delivery is pending future mailbox integration.
+- To simulate an incoming note, copy a queued WAV into `voice-notes/inbox/1-001.wav` and reopen Voice Notes. The number before the dash identifies the sender. Use a unique suffix per note and mono 16 kHz, 16-bit PCM audio. Tap an avatar to play the first unread note from that friend. Completed playback adds a `.read` suffix.
+
+Run `cmake --build build --target voice_test && ./build/voice_test` for the simulator test with dummy audio.
+
 ## Spotify bridge
 
 The standalone bridge uses Python 3's standard library and listens on `127.0.0.1:8765`. Create a [Spotify Developer app](https://developer.spotify.com/dashboard) with Web API access, register `http://127.0.0.1:8765/callback` as its redirect URI, and run:

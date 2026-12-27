@@ -14,6 +14,12 @@ static void open_music(lv_event_t *event)
     screens->open_screen(screens->music, 0);
 }
 
+static void open_voice(lv_event_t *event)
+{
+    const UiScreens *screens = lv_event_get_user_data(event);
+    screens->open_screen(screens->voice, 0);
+}
+
 static void open_nfc(lv_event_t *event)
 {
     const UiScreens *screens = lv_event_get_user_data(event);
@@ -33,7 +39,7 @@ void home_ui_create(const UiScreens *screens)
     lv_obj_t *music_app_icon = create_app_icon(screen, &music_icon, open_music, (void *)screens);
     lv_obj_align(music_app_icon, LV_ALIGN_CENTER, 74, -109);
 
-    lv_obj_t *voice_app_icon = create_app_icon(screen, &voice_notes_icon, open_game_select, (void *)screens);
+    lv_obj_t *voice_app_icon = create_app_icon(screen, &voice_notes_icon, open_voice, (void *)screens);
     lv_obj_align(voice_app_icon, LV_ALIGN_CENTER, -74, 0);
 
     lv_obj_t *golf_app_icon = create_app_icon(screen, &golf_icon, open_game_select, (void *)screens);
