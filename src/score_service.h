@@ -29,7 +29,7 @@ typedef enum
 
 /* These calls queue work. Poll for the result on the UI thread. */
 bool score_service_save_game(const GameState *state);
-bool score_service_end_game(void);
+bool score_service_end_game(const GameState *state);
 ScoreStorageResult score_service_check_storage(void);
 
 #endif

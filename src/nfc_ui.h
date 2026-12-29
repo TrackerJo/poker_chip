@@ -10,7 +10,8 @@ typedef struct
     HomeHold home_hold;
     PresetCollection presets;
     lv_obj_t *loading_presets_view;
-    lv_obj_t *idle_presets_view;
+    bool preview_open;
+    uint32_t last_check;
     lv_obj_t *presets_view;
     lv_obj_t *presets_list;
     lv_obj_t *presets_title;

@@ -1,6 +1,6 @@
 import { Resvg } from '@resvg/resvg-js';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../../', import.meta.url)));
@@ -72,12 +72,21 @@ for (const [name,[bg,art]] of Object.entries(icons)) {
   writeFileSync('assets/app-icons/'+name+'.png',img.asPng());
   apps += descriptor(name+'_icon',img);
 }
-const clock = readFileSync('tools/ui-assets/clock.png').toString('base64');
-const alarm = raster(96,96,'0 0 64 64',
-  `<image width="64" height="64" href="data:image/png;base64,${clock}"/>`);
-writeFileSync('assets/app-icons/alarm.png',alarm.asPng());
-apps += descriptor('alarm_icon',alarm);
+for (const [name,source] of [['alarm','clock'], ['random','random']]) {
+  const png = readFileSync('tools/ui-assets/'+source+'.png').toString('base64');
+  const img = raster(96,96,'0 0 64 64',
+    `<image width="64" height="64" href="data:image/png;base64,${png}"/>`);
+  writeFileSync('assets/app-icons/'+name+'.png',img.asPng());
+  apps += descriptor(name+'_icon',img);
+}
 writeFileSync('src/app_icons.c',apps);
+
+// Klippy bundles the chip artwork for its four feature pages.
+const klippyIcons = 'klippy/assets/app-icons';
+mkdirSync(klippyIcons, { recursive: true });
+for (const name of ['score', 'nfc', 'music', 'voice_notes']) {
+  copyFileSync(`assets/app-icons/${name}.png`, `${klippyIcons}/${name}.png`);
+}
 
 // Bake the circular crop into RGB565 so the welcome screen needs no runtime mask.
 const photo = readFileSync('assets/mountains.png').toString('base64');

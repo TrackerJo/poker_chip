@@ -1,0 +1,8 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/puck.png
+  remove_alpha_ios: true
+  background_color_ios: "#EEF0F6"
+  adaptive_icon_background: "#EEF0F6"
+  adaptive_icon_foreground: assets/puck.png

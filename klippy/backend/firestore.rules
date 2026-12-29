@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function profile(uid) {
+      return /databases/$(database)/documents/users/$(uid)/settings/profile;
+    }
+    function contact(uid,peer) {
+      return /databases/$(database)/documents/users/$(uid)/contacts/$(peer);
+    }
+    function meter(uid) {
+      return /databases/$(database)/documents/users/$(uid)/limits/invites;
+    }
+    match /users/{uid}/settings/{key} {
+      allow list: if me(uid);
+      // Exact friend codes reveal a display name only, never an email or directory.
+      allow get: if request.auth != null && key == 'profile';
+      allow delete: if me(uid) && key == 'profile';
+      allow create,update: if me(uid) && key == 'profile'
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.toUtf8().size() <= 63
+        && request.resource.data.name.matches('[^\\r\\n]+');
+    }
+    match /users/{uid}/mail/{id} {
+      allow read: if me(uid);
+    }
+    match /users/{uid}/limits/invites {
+      allow get: if me(uid);
+      // Erasure removes the last invited peer without resetting the daily quota.
+      allow update: if me(uid) && !exists(profile(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peer'])
+        && !('peer' in request.resource.data);
+      allow create,update: if me(uid)
+        && request.resource.data.keys().hasOnly(['day','count','peer','time'])
+        && request.resource.data.day == int(request.time.toMillis() / 86400000)
+        && request.resource.data.time == request.time
+        && request.resource.data.count <= 30
+        && request.resource.data.count == ((!exists(meter(uid)) || resource.data.day != request.resource.data.day) ? 1 : resource.data.count + 1)
+        && !exists(contact(uid,request.resource.data.peer))
+        && getAfter(contact(uid,request.resource.data.peer)).data.state == 'sent';
+    }
+    match /users/{uid}/contacts/{peer} {
+      function validRecord() {
+        return request.resource.data.keys().hasOnly(['id','state','name'])
+          && request.resource.data.id == peer
+          && request.resource.data.name == get(profile(peer)).data.name;
+      }
+      function invite(sender,recipient,state,other) {
+        return me(sender) && request.resource.data.state == state
+          && !exists(contact(peer,uid))
+          && getAfter(contact(peer,uid)).data.state == other
+          && getAfter(meter(sender)).data.time == request.time
+          && getAfter(meter(sender)).data.peer == recipient;
+      }
+      function accept() {
+        return request.resource.data.state == 'accepted'
+          && ((me(uid) && resource.data.state == 'incoming')
+           || (me(peer) && resource.data.state == 'sent'))
+          && getAfter(contact(peer,uid)).data.state == 'accepted';
+      }
+      function block() {
+        return me(uid) && request.resource.data.state == 'blocked'
+          && (!existsAfter(contact(peer,uid)) || getAfter(contact(peer,uid)).data.state == 'blocked');
+      }
+      allow read: if me(uid);
+      allow create: if uid != peer && validRecord() && (
+        invite(uid,peer,'sent','incoming') || invite(peer,uid,'incoming','sent'));
+      allow update: if validRecord() && (accept() || block() ||
+        (me(uid) && request.resource.data.state == resource.data.state));
+      allow delete: if (me(uid) && (resource.data.state == 'blocked' || !existsAfter(contact(peer,uid))))
+        || (me(peer) && resource.data.state != 'blocked' &&
+          (!existsAfter(contact(peer,uid)) || getAfter(contact(peer,uid)).data.state == 'blocked'));
+    }
+  }
+}

@@ -28,6 +28,7 @@ add_executable(main
     src/add_player_ui.c
     src/simulator/api.c
     src/simulator/music_service.c
+    src/simulator/klippy_music.c
     src/simulator/nfc_service.c
     src/simulator/score_service.c
     src/score_ui.c
@@ -46,6 +47,7 @@ add_executable(main
     src/retro_feed_ui.c
     src/retro_feed_files.c
     src/music_ui.c
+    src/random_ui.c
     src/nfc_ui.c
     src/voice_ui.c
     src/simulator/voice_service.c
@@ -111,6 +113,7 @@ add_executable(music_load_test EXCLUDE_FROM_ALL
     src/ui_playback_62.c
     src/music_repeat_icons.c
     src/simulator/music_service.c
+    src/simulator/klippy_music.c
 )
 target_include_directories(music_load_test PRIVATE src ${CJSON_INCLUDE_DIR})
 target_link_libraries(music_load_test PRIVATE lvgl SDL2::SDL2 ${CJSON_LIBRARY})
@@ -140,3 +143,32 @@ add_executable(alarm_test EXCLUDE_FROM_ALL
 )
 target_include_directories(alarm_test PRIVATE src)
 target_link_libraries(alarm_test PRIVATE lvgl SDL2::SDL2)
+
+add_executable(random_test EXCLUDE_FROM_ALL
+    tests/random_test.c
+    src/home_ui.c
+    src/components.c
+    src/ui_playback_62.c
+    src/app_icons.c
+    src/random_ui.c
+)
+target_include_directories(random_test PRIVATE src)
+target_link_libraries(random_test PRIVATE lvgl SDL2::SDL2)
+
+add_executable(companion_test EXCLUDE_FROM_ALL
+    tests/companion_test.c
+    src/game_state.c
+    src/game_settings.c
+    src/simulator/score_service.c
+    src/simulator/nfc_service.c
+)
+target_include_directories(companion_test PRIVATE src ${CJSON_INCLUDE_DIR})
+target_link_libraries(companion_test PRIVATE SDL2::SDL2 ${CJSON_LIBRARY})
+
+add_executable(klippy_remote_test EXCLUDE_FROM_ALL
+    tests/klippy_remote_test.c
+    src/simulator/music_service.c
+    src/simulator/klippy_music.c
+)
+target_include_directories(klippy_remote_test PRIVATE src ${CJSON_INCLUDE_DIR})
+target_link_libraries(klippy_remote_test PRIVATE SDL2::SDL2 ${CJSON_LIBRARY})

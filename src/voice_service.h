@@ -4,6 +4,7 @@
 #include "voice_types.h"
 #include <stdbool.h>
 
+bool voice_service_take_alert(const FriendCollection *friends);
 bool voice_service_fetch_pending(VoiceInbox *inbox, const FriendCollection *friends);
 bool voice_service_start_recording(void);
 void voice_service_pause(bool paused);

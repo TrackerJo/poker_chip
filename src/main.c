@@ -2,6 +2,7 @@
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <curl/curl.h>
 
 #include "score_ui.h"
@@ -12,6 +13,7 @@
 #include "add_player_ui.h"
 #include "retro_app_ui.h"
 #include "music_ui.h"
+#include "random_ui.h"
 #include "music_service.h"
 #include "nfc_service.h"
 #include "score_service.h"
@@ -141,6 +143,7 @@ int main(void)
         .add_player = lv_obj_create(NULL),
         .score = lv_obj_create(NULL),
         .retro = lv_obj_create(NULL),
+        .random = lv_obj_create(NULL),
         .music = lv_obj_create(NULL),
         .alarm = lv_obj_create(NULL),
         .voice = lv_obj_create(NULL),
@@ -171,6 +174,11 @@ int main(void)
     MusicUi music_ui = {.screens = &screens, .music_state = mock_state};
 
     music_ui_create(&music_ui, &screens);
+
+    uint32_t seed = (uint32_t)time(NULL) ^ (uint32_t)SDL_GetPerformanceCounter();
+    lv_rand_set_seed(seed ? seed : 1);
+    RandomUi random_ui = {0};
+    random_ui_create(&random_ui, &screens);
 
     alarm_ui_create(&alarm_ui, &screens);
     VoiceUi voice_ui = {0};

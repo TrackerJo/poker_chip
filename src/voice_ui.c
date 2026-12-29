@@ -158,6 +158,7 @@ static void finish_recording(VoiceUi *ui)
         show_inbox(ui, "No audio captured");
         return;
     }
+    friend_service_fetch_friends(&ui->friends);
     ui->picking = true;
     ui->offset = 0;
     memset(ui->selected, 0, sizeof ui->selected);
@@ -257,15 +258,74 @@ static void cancel_pressed(lv_event_t *event)
     show_inbox(lv_event_get_user_data(event), NULL);
 }
 
+static bool same_friends(const FriendCollection *a, const FriendCollection *b)
+{
+    if (a->count != b->count) return false;
+    for (size_t i = 0; i < a->count; i++)
+        if (a->items[i].id != b->items[i].id ||
+            strcmp(a->items[i].name, b->items[i].name)) return false;
+    return true;
+}
+
 static void send_pressed(lv_event_t *event)
 {
     VoiceUi *ui = lv_event_get_user_data(event);
     unsigned ids[MAX_FRIENDS];
     size_t count = selected_friends(ui, ids);
+    FriendCollection current;
+    if (!friend_service_fetch_friends(&current) || !same_friends(&ui->friends, &current))
+    {
+        finish_recording(ui);
+        lv_label_set_text(ui->status, "Check recipients again");
+        return;
+    }
     if (voice_service_save(ids, count))
         show_inbox(ui, "Queued");
     else
         lv_label_set_text(ui->status, "Save failed. Retry");
+}
+
+static void open_alert(lv_event_t *event)
+{
+    VoiceUi *ui = lv_event_get_user_data(event);
+    const UiScreens *screens = ui->home_hold.screens;
+    lv_obj_set_hidden(ui->alert, true);
+    // Never navigate away from a recording, a game or another active task.
+    if (lv_screen_active() == screens->home)
+        screens->open_screen(screens->voice, 0);
+}
+
+static void poll_inbox(lv_timer_t *timer)
+{
+    VoiceUi *ui = lv_timer_get_user_data(timer);
+    const UiScreens *screens = ui->home_hold.screens;
+    bool idle = lv_screen_active() == screens->voice &&
+        !ui->playing && !ui->picking && lv_timer_get_paused(ui->timer);
+    FriendCollection current;
+    friend_service_fetch_friends(&current);
+    if (lv_screen_active() == screens->voice && !same_friends(&ui->friends, &current))
+    {
+        if (idle) show_inbox(ui, NULL);
+        else if (ui->picking)
+        {
+            finish_recording(ui);
+            lv_label_set_text(ui->status, "Check recipients again");
+        }
+        else if (ui->playing && !friend_service_find(&current, ui->playing->sender_id))
+            show_inbox(ui, NULL);
+    }
+
+    if (!lv_obj_is_hidden(ui->alert))
+    {
+        if (lv_tick_elaps(ui->alert_started) >= 2500 || !current.count)
+            lv_obj_set_hidden(ui->alert, true);
+        return;
+    }
+    if (lv_screen_active() == screens->voice && !idle) return;
+    if (!voice_service_take_alert(&current)) return;
+    if (idle) show_inbox(ui, NULL);
+    ui->alert_started = lv_tick_get();
+    lv_obj_set_hidden(ui->alert, false);
 }
 
 static void voice_loaded(lv_event_t *event)
@@ -334,6 +394,14 @@ void voice_ui_create(VoiceUi *ui, const UiScreens *screens)
 
     home_hold_attach(&ui->home_hold, face, screens);
     home_hold_add_target(&ui->home_hold, ui->avatars);
+    ui->alert = create_button(lv_layer_top(), "New voice note", open_alert, ui);
+    lv_obj_set_size(ui->alert, 238, 52);
+    lv_obj_align(ui->alert, LV_ALIGN_CENTER, 0, -156);
+    lv_obj_set_style_radius(ui->alert, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(ui->alert, lv_color_hex(DARK_BLUE), 0);
+    lv_obj_set_style_text_font(ui->alert, &lv_font_montserrat_24, 0);
+    lv_obj_set_hidden(ui->alert, true);
+    lv_timer_create(poll_inbox, 500, ui);
     ui->timer = lv_timer_create(update_voice, 100, ui);
     lv_timer_pause(ui->timer);
     lv_obj_add_event_cb(screen, voice_loaded, LV_EVENT_SCREEN_LOADED, ui);

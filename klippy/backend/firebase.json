@@ -1,0 +1,9 @@
+{
+  "functions": {"source":"functions","runtime":"nodejs22","ignore":["node_modules","*.log","*.test.js"]},
+  "firestore":{"rules":"firestore.rules"},
+  "storage":{"rules":"storage.rules"},
+  "emulators":{
+    "auth":{"port":9201},"functions":{"port":5201},
+    "firestore":{"port":8201},"storage":{"port":9202},"ui":{"enabled":false}
+  }
+}

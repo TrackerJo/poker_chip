@@ -18,10 +18,10 @@ Fit D uses maximum mic and speaker envelopes, optional acoustic seals, printed r
 
 | Feature | Puck | iPhone and Android companion |
 |---|---|---|
-| Scoring | Run locally, retain the active game through sleep and reconnect | Optional backup later |
+| Scoring | Score and resume locally, archive finished games for sync | Sync and save finished games, view past results offline |
 | Spotify | Browse playlists and tracks, control playback and show confirmed player state | Authenticate and control Spotify on the phone or its audio output |
 | Dynamic NFC | Select a saved preset, write the active tag, confirm success and allow a phone tap | Edit and sync presets. Start with HTTPS links |
-| Voice notes | Select friend, record, review, send, receive, vibrate and play on the built-in speaker | Relay between puck and an authenticated mailbox service over the internet |
+| Voice notes | Select friend, record, review, send, receive, vibrate and play on the built-in speaker | Relay between the puck and the [Firebase mailbox](companion-app-outline.md#5-accounts-friends-and-voice-notes) over the internet |
 
 Keep button haptics and incoming-note alerts. Provide an expansion path for tilt, extra games and Retro. Prioritize the four flows above if space is tight. Tilt hardware is a proposed optional population. No payment capability, standalone Spotify streaming or direct Wi-Fi dependency in this baseline.
 

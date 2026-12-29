@@ -106,6 +106,7 @@ typedef struct
 {
     MusicLoadState state;
     MusicLoadError error;
+    int offset, next_offset;
     Playlist items[MAX_PLAYLISTS];
     size_t count;
 } PlaylistCollection;

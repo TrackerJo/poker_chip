@@ -22,6 +22,41 @@ static bool recording;
 static Uint8 samples[MAX_BYTES];
 static Uint32 length;
 
+// Claim at most one durable alert per tick. A replay of the same note
+// observes the receipt in either location, including after a restart.
+bool voice_service_take_alert(const FriendCollection *friends)
+{
+    DIR *directory = opendir(".klippy-puck/alerts");
+    if (!directory) return false;
+    bool notify = false;
+    struct dirent *entry;
+    while (!notify && (entry = readdir(directory)))
+    {
+        const char *key = entry->d_name;
+        if (strlen(key) > 128 || key[strspn(key,
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")])
+            continue;
+        char pending[160], stored[160], path[320], name[256];
+        snprintf(pending, sizeof pending, ".klippy-puck/alerts/%s", key);
+        FILE *file = fopen(pending, "r");
+        if (!file) continue;
+        bool valid = fgets(name, sizeof name, file) != NULL;
+        fclose(file);
+        if (!valid || strchr(name, '/')) continue;
+        name[strcspn(name, "\n")] = 0;
+        unsigned sender;
+        int end = 0;
+        if (sscanf(name, "%9u-%n", &sender, &end) != 1 || !end) continue;
+        snprintf(path, sizeof path, "voice-notes/inbox/%s", name);
+        bool unread = !access(path, F_OK);
+        if (unread && !friend_service_find(friends, sender)) continue;
+        snprintf(stored, sizeof stored, ".klippy-puck/stored-%s", key);
+        if (!rename(pending, stored)) notify = unread;
+    }
+    closedir(directory);
+    return notify;
+}
+
 bool voice_service_fetch_pending(VoiceInbox *inbox, const FriendCollection *friends)
 {
     inbox->count = 0;

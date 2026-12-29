@@ -23,7 +23,7 @@ void bridge_request(const char *url, const char *json)
 
 static void click(lv_obj_t *object)
 {
-    lv_obj_send_event(object, LV_EVENT_CLICKED, NULL);
+    lv_obj_send_event(object, LV_EVENT_SHORT_CLICKED, NULL);
 }
 
 static void wait_for_load(MusicUi *ui)

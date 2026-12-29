@@ -3,6 +3,10 @@
 
 #include "music_types.h"
 
+bool klippy_enabled(void);
+bool klippy_player(MusicState *state);
+long klippy_request(const char *json, char *body, size_t size);
+bool music_service_control(const char *command, const char *value);
 void music_service_fetch_playlists(PlaylistCollection *playlists);
 
 bool music_service_check_playlists(PlaylistCollection *playlists);

@@ -22,3 +22,7 @@ __pycache__/
 /friends.txt
 /voice-notes/
 /alarms.txt*
+
+/finished-games/
+/.klippy-puck/
+/nfc-tag.json*

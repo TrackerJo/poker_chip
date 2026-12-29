@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 const Friend *friend_service_find(const FriendCollection *friends, unsigned id)
@@ -21,6 +22,8 @@ bool friend_service_fetch_friends(FriendCollection *friends)
         if (errno != ENOENT)
             return false;
 
+        // Sample IDs must never become destinations on a linked puck.
+        if (getenv("KLIPPY_PUCK")) return true;
         *friends = (FriendCollection){
             .items = {{1, "Alex"}, {2, "Maya"}, {3, "Sam"}, {4, "Jo"}, {5, "Kai"}},
             .count = 5};

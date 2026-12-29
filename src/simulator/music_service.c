@@ -2,6 +2,7 @@
 #include "api.h"
 
 #include <SDL_thread.h>
+#include <SDL_timer.h>
 #include <SDL_atomic.h>
 
 #include <cjson/cJSON.h>
@@ -14,6 +15,7 @@ typedef struct
     SDL_atomic_t done;
     long http_status;
     char body[32768];
+    char query[256];
 } PlaylistFetch;
 
 typedef struct
@@ -21,6 +23,10 @@ typedef struct
     SDL_Thread *thread;
     SDL_atomic_t done;
     char body[256];
+    SDL_SpinLock guard;
+    char queued[4][256];
+    Uint32 queued_at[4];
+    unsigned head, count;
 } CommandRequest;
 
 static CommandRequest command_request = {0};
@@ -34,6 +40,7 @@ typedef struct
     long http_status;
     char url[256];
     char body[32768];
+    char query[256];
 } TrackFetch;
 
 static TrackFetch track_fetch = {0};
@@ -54,6 +61,7 @@ static MusicLoadError load_error(long status)
 
 const char *music_service_connection_help(MusicLoadError error)
 {
+    if (klippy_enabled()) return "Check Spotify in Klippy,\nthen tap Retry.";
     if (error == MUSIC_ERROR_SIGN_IN)
         return "On your Mac, open\n127.0.0.1:8765/login\nthen tap Retry.";
     return "Check that the Spotify\nbridge is running\non your Mac.";
@@ -80,6 +88,8 @@ static bool parse_playlists(
         return false;
     }
 
+    cJSON *next = cJSON_GetObjectItem(root, "nextOffset");
+    playlists->next_offset = cJSON_IsNumber(next) ? next->valueint : -1;
     cJSON *item = NULL;
 
     cJSON_ArrayForEach(item, items)
@@ -121,7 +131,9 @@ static int fetch_playlists(void *data)
 {
     PlaylistFetch *fetch = data;
 
-    fetch->http_status = bridge_get(
+    fetch->http_status = klippy_enabled()
+        ? klippy_request(fetch->query, fetch->body, sizeof fetch->body)
+        : bridge_get(
         "http://127.0.0.1:8765/playlists?limit=10",
         fetch->body, sizeof fetch->body);
 
@@ -133,7 +145,9 @@ static int fetch_tracks(void *data)
 {
     TrackFetch *fetch = data;
 
-    fetch->http_status = bridge_get(
+    fetch->http_status = klippy_enabled()
+        ? klippy_request(fetch->query, fetch->body, sizeof fetch->body)
+        : bridge_get(
         fetch->url,
         fetch->body,
         sizeof fetch->body);
@@ -147,11 +161,33 @@ static int send_command(void *data)
 {
     CommandRequest *request = data;
 
-    bridge_request(
-        "http://127.0.0.1:8765/commands",
-        request->body);
+    if (!klippy_enabled()) {
+        bridge_request("http://127.0.0.1:8765/commands", request->body);
+        SDL_AtomicSet(&request->done, 1);
+        return 0;
+    }
 
-    SDL_AtomicSet(&request->done, 1);
+    // The player update can arrive just before the command worker reads its
+    // result. Keep quick follow-up taps in order without blocking the UI.
+    for (;;) {
+        long result = klippy_request(request->body, NULL, 0);
+        Uint32 now = SDL_GetTicks();
+        SDL_AtomicLock(&request->guard);
+        if (!result) request->count = 0;
+        while (request->count && now - request->queued_at[request->head] > 10000) {
+            request->head = (request->head + 1) % SDL_arraysize(request->queued);
+            --request->count;
+        }
+        if (!request->count) {
+            SDL_AtomicSet(&request->done, 1);
+            SDL_AtomicUnlock(&request->guard);
+            break;
+        }
+        strcpy(request->body, request->queued[request->head]);
+        request->head = (request->head + 1) % SDL_arraysize(request->queued);
+        --request->count;
+        SDL_AtomicUnlock(&request->guard);
+    }
 
     return 0;
 }
@@ -159,21 +195,26 @@ static int send_command(void *data)
 static bool start_command(const char *json)
 {
     CommandRequest *request = &command_request;
+    if (strlen(json) >= sizeof request->body) return false;
 
     if (request->thread != NULL)
     {
+        SDL_AtomicLock(&request->guard);
         if (!SDL_AtomicGet(&request->done))
         {
-            return false;
+            bool room = klippy_enabled() && request->count < SDL_arraysize(request->queued);
+            if (room) {
+                unsigned slot = (request->head + request->count) % SDL_arraysize(request->queued);
+                strcpy(request->queued[slot], json);
+                request->queued_at[slot] = SDL_GetTicks();
+                ++request->count;
+            }
+            SDL_AtomicUnlock(&request->guard);
+            return room;
         }
-
+        SDL_AtomicUnlock(&request->guard);
         SDL_WaitThread(request->thread, NULL);
         request->thread = NULL;
-    }
-
-    if (strlen(json) >= sizeof request->body)
-    {
-        return false;
     }
 
     strcpy(request->body, json);
@@ -186,6 +227,13 @@ static bool start_command(const char *json)
         request);
 
     return request->thread != NULL;
+}
+
+bool music_service_control(const char *command, const char *value)
+{
+    char json[128];
+    snprintf(json, sizeof json, "{\"command\":\"%s\",\"value\":%s}", command, value ? value : "null");
+    return start_command(json);
 }
 
 static bool parse_tracks(
@@ -281,6 +329,7 @@ bool music_service_play_playlist(const char *uri, int position)
     int length = snprintf(
         json,
         sizeof json,
+        klippy_enabled() ? "{\"command\":\"track\",\"playlist\":\"%s\",\"position\":%d}" :
         "{\"command\":\"play_playlist_track\","
         "\"playlistUri\":\"%s\","
         "\"position\":%d}",
@@ -306,6 +355,7 @@ void music_service_fetch_playlists(PlaylistCollection *playlists)
         return;
     }
 
+    snprintf(fetch->query, sizeof fetch->query, "{\"command\":\"browse\",\"offset\":%d}", playlists->offset);
     playlists->error = MUSIC_ERROR_NONE;
     playlists->state = PLAYLISTS_LOADING;
 
@@ -340,17 +390,6 @@ bool music_service_check_playlists(PlaylistCollection *playlists)
         parse_playlists(fetch->body, playlists))
     {
         playlists->state = PLAYLISTS_READY;
-        fprintf(stderr, "Loaded %zu playlists\n", playlists->count);
-
-        for (size_t i = 0; i < playlists->count; i++)
-        {
-            Playlist *playlist = &playlists->items[i];
-
-            fprintf(stderr, "%zu. %s - %s\n",
-                    i,
-                    playlist->name,
-                    playlist->uri);
-        }
     }
     else
     {
@@ -397,6 +436,8 @@ bool music_service_fetch_tracks(
         return false;
     }
 
+    snprintf(fetch->query, sizeof fetch->query,
+             "{\"command\":\"browse\",\"playlist\":\"%s\",\"offset\":%d}", playlist_uri, offset);
     tracks->count = 0;
     tracks->next_offset = -1;
     tracks->error = MUSIC_ERROR_NONE;

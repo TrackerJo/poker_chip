@@ -25,18 +25,10 @@ static void show_tracks(MusicUi *ui);
 static void play_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
-    // switch (ui->music_state.player.state)
-    // {
-    // case PLAYING:
-    //     bridge_request("http://127.0.0.1:8765/commands", "{\"command\":\"pause\"}");
-    //     break;
-    // case PAUSED:
-    //     bridge_request("http://127.0.0.1:8765/commands", "{\"command\":\"play\"}");
-    //     break;
-
-    // default:
-    //     break;
-    // }
+    if (klippy_enabled()) {
+        music_service_control(ui->music_state.player.state == PLAYING ? "pause" : "play", NULL);
+        return;
+    }
     ui->music_state.player.state = ui->music_state.player.state == PLAYING ? PAUSED : PLAYING;
     update_control_icons(ui);
 }
@@ -44,6 +36,10 @@ static void play_icon_pressed(lv_event_t *event)
 static void next_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        music_service_control("next", NULL);
+        return;
+    }
     ui->music_state.queue.index = (ui->music_state.queue.index + 1) % ui->music_state.queue.count;
     ui->music_state.track = mock_tracks[ui->music_state.queue.index];
     update_control_icons(ui);
@@ -52,6 +48,10 @@ static void next_icon_pressed(lv_event_t *event)
 static void prev_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        music_service_control("previous", NULL);
+        return;
+    }
     if (ui->music_state.queue.index == 0)
     {
         ui->music_state.queue.index = ui->music_state.queue.count;
@@ -64,15 +64,29 @@ static void prev_icon_pressed(lv_event_t *event)
 static void volume_up_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        char v[8];
+        snprintf(v, sizeof v, "%d", (int)LV_CLAMP(0, ui->music_state.player.volume + 5, 100));
+        music_service_control("volume", v);
+        return;
+    }
 }
 
 static void volume_down_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        char v[8];
+        snprintf(v, sizeof v, "%d", (int)LV_CLAMP(0, ui->music_state.player.volume - 5, 100));
+        music_service_control("volume", v);
+        return;
+    }
 }
 
 void music_ui_check_playlists(MusicUi *ui)
 {
+    if (lv_screen_active() == ui->screens->music && klippy_player(&ui->music_state))
+        update_control_icons(ui);
     if (!music_service_check_playlists(&ui->playlists))
     {
         return;
@@ -120,6 +134,10 @@ static void update_repeat_icon(MusicUi *ui)
 static void repeat_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        music_service_control("repeat", ui->music_state.queue.repeatMode == OFF ? "\"context\"" : ui->music_state.queue.repeatMode == ALL ? "\"track\"" : "\"off\"");
+        return;
+    }
     Mode *mode = &ui->music_state.queue.repeatMode;
 
     switch (*mode)
@@ -149,6 +167,10 @@ static void update_shuffle_icon(MusicUi *ui)
 static void shuffle_icon_pressed(lv_event_t *event)
 {
     MusicUi *ui = lv_event_get_user_data(event);
+    if (klippy_enabled()) {
+        music_service_control("shuffle", ui->music_state.queue.shuffleMode == OFF ? "true" : "false");
+        return;
+    }
     Mode *mode = &ui->music_state.queue.shuffleMode;
 
     switch (*mode)
@@ -346,6 +368,20 @@ static void track_selected(lv_event_t *event)
     }
 }
 
+static void open_tracks(MusicUi *ui, Playlist *playlist, int offset);
+static void page_more(lv_event_t *event)
+{
+    MusicUi *ui = lv_event_get_user_data(event);
+    if (!lv_obj_is_hidden(ui->tracks_view))
+        open_tracks(ui, ui->selected_playlist, ui->tracks.next_offset);
+    else {
+        ui->playlists.offset = ui->playlists.next_offset;
+        ui->playlists.state = PLAYLISTS_IDLE;
+        music_service_fetch_playlists(&ui->playlists);
+        show_playlists(ui);
+    }
+}
+
 static void build_tracks_list(MusicUi *ui)
 {
     if (ui->tracks_list != NULL)
@@ -395,6 +431,8 @@ static void build_tracks_list(MusicUi *ui)
         lv_obj_set_style_text_color(name, lv_color_hex(DARK_BLUE_TEXT), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 16, 0);
     }
+    if (ui->tracks.next_offset > 0)
+        create_button(list, "More", page_more, ui);
     lv_obj_update_layout(list);
     lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
 }
@@ -643,6 +681,8 @@ static void build_playlists_list(MusicUi *ui)
         lv_obj_align(play, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_set_event_bubble(play, false);
     }
+    if (ui->playlists.next_offset > 0)
+        create_button(list, "More", page_more, ui);
     lv_obj_update_layout(list);
     lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
 }

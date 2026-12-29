@@ -6,6 +6,15 @@ static void show_presets(NFCUi *ui);
 
 void nfc_ui_check_presets(NFCUi *ui)
 {
+    if (lv_screen_active() == ui->screens->nfc && !ui->preview_open &&
+        ui->presets.state == PRESETS_READY && lv_tick_elaps(ui->last_check) >= 500)
+    {
+        ui->last_check = lv_tick_get();
+        if (nfc_service_presets_changed()) {
+            nfc_service_fetch_presets(&ui->presets);
+            show_presets(ui);
+        }
+    }
     if (!nfc_service_check_presets(&ui->presets))
     {
         return;
@@ -31,14 +40,49 @@ static void nfc_ui_loaded(lv_event_t *event)
     NFCUi *ui = lv_event_get_user_data(event);
     fprintf(stderr, "NFC screen loaded\n");
     reset_nfc_ui(ui);
-    if (ui->presets.state == PRESETS_IDLE)
+    if (ui->presets.state != PRESETS_LOADING)
         nfc_service_fetch_presets(&ui->presets);
     show_presets(ui);
+}
+
+static void preview_action(lv_event_t *event)
+{
+    NFCUi *ui = lv_event_get_user_data(event);
+    lv_obj_t *button = lv_event_get_current_target(event);
+    lv_obj_t *box = lv_obj_get_user_data(button);
+    if (ui && !nfc_service_presets_changed())
+    {
+        Preset *preset = lv_obj_get_user_data(box);
+        lv_label_set_text(ui->presets_title, nfc_service_select_preset(preset)
+            ? "Tag verified" : "Write failed. Retry");
+    }
+    lv_msgbox_close_async(box);
+}
+
+static void preview_closed(lv_event_t *event)
+{
+    NFCUi *ui = lv_event_get_user_data(event);
+    ui->preview_open = false;
 }
 
 static void preset_selected(lv_event_t *event)
 {
     NFCUi *ui = lv_event_get_user_data(event);
+    Preset *preset = lv_obj_get_user_data(lv_event_get_current_target(event));
+    lv_obj_t *box = lv_msgbox_create(NULL);
+    ui->preview_open = true;
+    lv_obj_add_event_cb(box, preview_closed, LV_EVENT_DELETE, ui);
+    lv_obj_set_size(box, lv_pct(72), lv_pct(65));
+    lv_msgbox_add_title(box, preset->name);
+    lv_msgbox_add_text(box, preset->data);
+    lv_obj_set_user_data(box, preset);
+    lv_obj_t *cancel = lv_msgbox_add_footer_button(box, "Cancel");
+    lv_obj_t *write = lv_msgbox_add_footer_button(box, "Write");
+    lv_obj_set_user_data(cancel, box);
+    lv_obj_set_user_data(write, box);
+    lv_obj_add_event_cb(cancel, preview_action, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(write, preview_action, LV_EVENT_CLICKED, ui);
+    lv_obj_center(box);
 }
 
 static void build_presets_list(NFCUi *ui)
@@ -102,7 +146,12 @@ static void show_load_message(NFCUi *ui, PresetLoadError error)
     const char *action = "Retry";
     switch (error)
     {
-    case PRESETS_ERROR:
+    case PRESET_ERROR_NONE:
+        title = "No presets";
+        detail = "Add a link in Klippy,\nthen sync your puck.";
+        action = "Refresh";
+        break;
+    case PRESET_ERROR_LOAD:
         title = "Failed to load presets";
         detail = nfc_service_connection_help(error);
         break;
@@ -167,6 +216,7 @@ static void show_presets(NFCUi *ui)
         break;
 
     case PRESETS_READY:
+        lv_label_set_text(ui->presets_title, "Presets");
         if (ui->presets.count == 0)
         {
             show_load_message(ui, PRESET_ERROR_NONE);
@@ -183,7 +233,7 @@ static void show_presets(NFCUi *ui)
         break;
 
     case PRESETS_IDLE:
-        lv_obj_set_hidden(ui->idle_presets_view, false);
+        lv_obj_set_hidden(ui->loading_presets_view, false);
         break;
     }
 }
@@ -216,8 +266,6 @@ void nfc_ui_create(NFCUi *ui, const UiScreens *screens)
     ui->screens = screens;
     lv_obj_t *screen = screens->nfc;
     lv_obj_t *face = create_round_screen_background(screen);
-
-    lv_display_t *display = lv_obj_get_display(screen);
 
     create_loading_presets_view(ui);
     create_presets_view(ui);

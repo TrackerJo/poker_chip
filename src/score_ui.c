@@ -582,11 +582,13 @@ static lv_obj_t *create_score_step_button(lv_obj_t *parent, const char *symbol,
 static void end_icon_pressed(lv_event_t *event)
 {
     ScoreUi *ui = lv_event_get_user_data(event);
-    if (score_service_end_game())
+    if (score_service_end_game(ui->game))
     {
         home_hold_cancel(&ui->home_hold);
         lv_obj_add_state(ui->end_icon, LV_STATE_DISABLED);
+        lv_obj_set_state(ui->screens->score, LV_STATE_DISABLED, true);
     }
+    else show_hand_status(ui, "Could not save. Retry");
 }
 
 void score_ui_check_storage(ScoreUi *ui)
@@ -598,7 +600,10 @@ void score_ui_check_storage(ScoreUi *ui)
         ui->session_active = false;
     }
     if (result == SCORE_STORAGE_ENDED || result == SCORE_STORAGE_END_FAILED)
+    {
         lv_obj_remove_state(ui->end_icon, LV_STATE_DISABLED);
+        lv_obj_set_state(ui->screens->score, LV_STATE_DISABLED, false);
+    }
 
     if (result == SCORE_STORAGE_SAVE_FAILED || result == SCORE_STORAGE_END_FAILED)
     {

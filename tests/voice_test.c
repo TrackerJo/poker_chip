@@ -32,10 +32,11 @@ static void tap(lv_obj_t *button)
     lv_obj_send_event(button, LV_EVENT_SHORT_CLICKED, NULL);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     char dir[] = "/tmp/puck-voice-XXXXXX";
-    assert(mkdtemp(dir) && chdir(dir) == 0);
+    bool delivery = argc == 2 && !strcmp(argv[1], "delivery");
+    if (!delivery) assert(argc == 1 && mkdtemp(dir) && chdir(dir) == 0);
     SDL_SetMainReady();
     SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
     lv_init();
@@ -51,6 +52,36 @@ int main(void)
     home_ui_create(&screens);
     VoiceUi ui = {0};
     voice_ui_create(&ui, &screens);
+    if (delivery)
+    {
+        // The native integration harness supplied an isolated mailbox.
+        assert(lv_obj_is_hidden(ui.alert));
+        lv_tick_inc(600);
+        lv_timer_handler();
+        tap(ui.alert);
+        assert(lv_obj_is_hidden(ui.alert) && lv_screen_active() == screens.voice);
+        assert(ui.inbox.count == 1);
+        tap(lv_obj_get_child(ui.avatars, 0));
+        assert(ui.playing);
+        for (unsigned i = 0; ui.playing && i < 130; i++)
+        {
+            SDL_Delay(100);
+            lv_tick_inc(100);
+            lv_timer_handler();
+            assert(lv_obj_is_hidden(ui.alert));
+        }
+        assert(!ui.playing && !ui.inbox.count);
+        lv_screen_load(screens.home);
+        lv_tick_inc(600);
+        lv_timer_handler();
+        assert(lv_obj_is_hidden(ui.alert));
+        SDL_Quit();
+        return 0;
+    }
+    FriendCollection fresh;
+    setenv("KLIPPY_PUCK", "1", 1);
+    assert(friend_service_fetch_friends(&fresh) && fresh.count == 0);
+    unsetenv("KLIPPY_PUCK");
     tap(lv_obj_get_child(screens.home, 3));
     assert(lv_screen_active() == screens.voice && !ui.inbox.count);
     tap(ui.record);
@@ -73,6 +104,19 @@ int main(void)
     tap(ui.previous);
     assert(ui.selected[0] && ui.selected[4]);
     assert(!lv_obj_has_state(ui.send, LV_STATE_DISABLED));
+    FILE *changed = fopen("friends.txt", "w");
+    assert(changed && fputs("42 Casey", changed) > 0 && !fclose(changed));
+    tap(ui.send);
+    assert(ui.picking && voice_service_duration_ms() && !ui.selected[0]);
+    assert(lv_obj_has_state(ui.send, LV_STATE_DISABLED));
+    assert(ui.friends.count == 1 && ui.friends.items[0].id == 42);
+    assert(!unlink("friends.txt"));
+    lv_tick_inc(600);
+    lv_timer_handler();
+    assert(ui.friends.count == 5);
+    tap(lv_obj_get_child(ui.avatars, 0));
+    tap(ui.next);
+    tap(lv_obj_get_child(ui.avatars, 1));
     assert(!mkdir("voice-notes", 0700));
     assert(!mkdir("voice-notes/inbox", 0700));
     FILE *blocker = fopen("voice-notes/outbox", "w");

@@ -16,6 +16,7 @@ typedef struct {
     lv_obj_t *welcome;
     lv_obj_t *retro;
     lv_obj_t *music;
+    lv_obj_t *random;
     lv_obj_t *nfc;
     lv_obj_t *voice;
     lv_obj_t *alarm;

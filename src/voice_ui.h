@@ -11,6 +11,8 @@ typedef struct
     VoiceInbox inbox;
     const VoiceNote *playing;
     lv_timer_t *timer;
+    lv_obj_t *alert;
+    uint32_t alert_started;
     lv_obj_t *title;
     lv_obj_t *status;
     lv_obj_t *avatars;

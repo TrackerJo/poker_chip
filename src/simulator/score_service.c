@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <time.h>
+#include <sys/stat.h>
 
 typedef struct
 {
@@ -30,7 +32,7 @@ static struct
     SDL_atomic_t done;
     GameState active_save;
     GameState pending_save;
-    bool pending_end;
+    bool pending_end, active_end;
 } score_storage;
 
 static ScoreStorageResult advance_score_storage(bool wait);
@@ -509,7 +511,7 @@ static bool write_game_json(const char *json)
         return false;
     }
 
-    bool written = fputs(json, file) != EOF;
+    bool written = fputs(json, file) != EOF && fflush(file) == 0 && fsync(descriptor) == 0;
     if (fclose(file) != 0)
     {
         written = false;
@@ -524,7 +526,7 @@ static bool write_game_json(const char *json)
     return false;
 }
 
-static bool save_game_to_disk(const GameState *game)
+static bool save_game_to_disk(const GameState *game, bool ending)
 {
     cJSON *root = cJSON_CreateObject();
     if (root == NULL || !populate_game_json(root, game))
@@ -533,6 +535,12 @@ static bool save_game_to_disk(const GameState *game)
         return false;
     }
 
+    if (ending && !cJSON_AddNumberToObject(cJSON_GetObjectItem(root, "game"),
+                                            "completed", (double)time(NULL) * 1000))
+    {
+        cJSON_Delete(root);
+        return false;
+    }
     char *json = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (json == NULL)
@@ -542,7 +550,17 @@ static bool save_game_to_disk(const GameState *game)
 
     bool saved = strlen(json) < sizeof score_fetch.body && write_game_json(json);
     cJSON_free(json);
-    return saved;
+    if (!saved || !ending) return saved;
+
+    // One atomic rename publishes the archive and retires the active snapshot.
+    // On failure game-state.json remains resumable, even after process death.
+    if (mkdir("finished-games", 0700) && errno != EEXIST) return false;
+    struct timespec ts;
+    if (clock_gettime(CLOCK_REALTIME, &ts)) return false;
+    char path[128];
+    snprintf(path, sizeof path, "finished-games/game-%lld-%09ld-%d.json",
+             (long long)ts.tv_sec, ts.tv_nsec, (int)getpid());
+    return rename(game_state_path, path) == 0;
 }
 
 static bool copy_game_for_save(const GameState *game, GameState *copy)
@@ -594,6 +612,7 @@ static bool copy_game_for_save(const GameState *game, GameState *copy)
 
 bool score_service_save_game(const GameState *game)
 {
+    if (score_storage.pending_end || score_storage.active_end) return false;
     GameState snapshot = {0};
     if (!copy_game_for_save(game, &snapshot))
     {
@@ -606,9 +625,9 @@ bool score_service_save_game(const GameState *game)
     return true;
 }
 
-bool score_service_end_game(void)
+bool score_service_end_game(const GameState *state)
 {
-    game_destroy(&score_storage.pending_save);
+    if (!state || !state->player_count || !score_service_save_game(state)) return false;
     score_storage.pending_end = true;
     return true;
 }
@@ -616,17 +635,12 @@ bool score_service_end_game(void)
 static int run_score_storage(void *data)
 {
     GameState *snapshot = data;
-    ScoreStorageResult result;
-    if (snapshot->settings != NULL)
-    {
-        result = save_game_to_disk(snapshot) ? SCORE_STORAGE_SAVED : SCORE_STORAGE_SAVE_FAILED;
-        game_destroy(snapshot);
-    }
-    else
-    {
-        bool removed = unlink(game_state_path) == 0 || errno == ENOENT;
-        result = removed ? SCORE_STORAGE_ENDED : SCORE_STORAGE_END_FAILED;
-    }
+    bool ending = score_storage.active_end;
+    bool saved = save_game_to_disk(snapshot, ending);
+    game_destroy(snapshot);
+    ScoreStorageResult result = ending
+        ? (saved ? SCORE_STORAGE_ENDED : SCORE_STORAGE_END_FAILED)
+        : (saved ? SCORE_STORAGE_SAVED : SCORE_STORAGE_SAVE_FAILED);
 
     SDL_AtomicSet(&score_storage.done, 1);
     return result;
@@ -644,15 +658,14 @@ static ScoreStorageResult advance_score_storage(bool wait)
         int result;
         SDL_WaitThread(score_storage.thread, &result);
         score_storage.thread = NULL;
+        score_storage.active_end = false;
         return result;
     }
 
     bool ending = score_storage.pending_end;
-    if (ending)
-    {
-        score_storage.pending_end = false;
-    }
-    else if (score_storage.pending_save.settings != NULL)
+    score_storage.active_end = ending;
+    score_storage.pending_end = false;
+    if (score_storage.pending_save.settings != NULL)
     {
         score_storage.active_save = score_storage.pending_save;
         score_storage.pending_save = (GameState){0};
@@ -667,6 +680,7 @@ static ScoreStorageResult advance_score_storage(bool wait)
                                            &score_storage.active_save);
     if (score_storage.thread == NULL)
     {
+        score_storage.active_end = false;
         game_destroy(&score_storage.active_save);
         return ending ? SCORE_STORAGE_END_FAILED : SCORE_STORAGE_SAVE_FAILED;
     }

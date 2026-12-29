@@ -52,7 +52,7 @@ Recommended starting stack is React Native with TypeScript and native BLE suppor
 ### S2 · Separate state from screens (2–4 sessions)
 
 - [ ] Keep GameState and MusicState. Add a bounded event queue for service results and shared connection state. UI actions emit intents. Adapters do I/O off the LVGL thread. Apply results and render on the LVGL thread. Ignore stale responses and retain pending actions across navigation. Keep audio bytes outside UI state.
-- [ ] Keep GameState local. Phone owns Spotify state, friends and preset definitions. Puck owns active tag readback, hardware status and unsent recordings. Server owns accepted message IDs and delivery receipts. Persist versioned settings and queues. Define full-queue and reset behavior.
+- [ ] Keep active GameState local to the puck. Archive finished games on the puck and sync them to Klippy's saved game history. Phone owns Spotify state, friends and preset definitions. Puck owns active tag readback, hardware status and unsent recordings. Server owns accepted message IDs and delivery receipts. Persist versioned settings and queues. Define full-queue and reset behavior.
 - [ ] Add a feature registry with icon, route, capability, initialization and event handler. Replace placeholder routes in home_ui.c. Give each service a simulator fake and ESP adapter. Demonstrate adding a dummy feature without changing the BLE transport.
 - [ ] Add a 466² simulator profile alongside 240². Clip or disable the welcome animation, scale fonts, icons and hit areas, check circular clipping, and run memory checks on transitions. Add a separate embedded build without SDL, desktop curl or Python. Compile early and log heap and flash use.
 
@@ -60,12 +60,14 @@ Recommended starting stack is React Native with TypeScript and native BLE suppor
 
 | Feature | Implementation | Pass condition |
 |---|---|---|
-| Scoring · 1–2 sessions | Keep all five modes. Add resume before game_start resets the roster, bound hand history and save a versioned snapshot. | Start a game offline, score, sleep, restart and resume the same game. |
+| Scoring | Keep all five modes. Preserve active-game resume, save a completed record before clearing the active game, and sync finished games by stable ID to Klippy's Games screen. See the [scoring requirements](companion-app-outline.md#6-scoring-and-saved-games). | Resume after restart, finish offline, and reconnect. Verify each finished game appears once and remains viewable offline after app restart. |
 | Music · 2–4 sessions | Mobile sign-in with OAuth PKCE and system secure storage. Implement the phone adapter behind the existing interface, retaining playlist and item positions. Send player state on changes and resync after commands. Reuse error views. | Control real phone playback with the Mac bridge off. Verify expired login, no active player, rate limits and unsupported items. [Spotify playback control requires Premium](https://developer.spotify.com/personal/documentation/web-api/reference/start-a-users-playback). |
 | NFC · 2–3 sessions | Phone editor → synchronized preset list → puck preview → activate → writing → active or retry. Validate length and URI. Read back the NDEF record before showing success. | Simulate a failed write without falsely marking success. Later tap both phones inside the assembled case after switching presets and after reboot. |
 | Voice · multiple iterations | Build the mailbox and audio transfer below. Design friend picker, hold-to-record, timer, cancel, review, send, queued, inbox, playback, delete and error states. | Two accounts exchange one note in each direction, with one alert per received ID. Test interrupted transfers and full storage. |
 
-### S4 · Voice notes need a delivery service
+### S4 · Build voice delivery on Firebase
+
+Set up FlutterFire for iOS and Android. Use Firebase Authentication for accounts, Cloud Firestore for friends and mailbox metadata, Cloud Storage for private clips, Cloud Functions for send validation and notification dispatch, and Firebase Cloud Messaging for delivery hints. Configure Firestore and Storage Security Rules and test sender and recipient access with separate accounts. Cloud Storage requires Blaze billing. Set a billing alert before deployment. [Companion backend scope](companion-app-outline.md#5-accounts-friends-and-voice-notes) · [FlutterFire setup](https://firebase.google.com/docs/flutter/setup)
 
 1. Start with a 10-second cap, mono 16 kHz, 16-bit PCM for bench tests. That is 320,000 bytes per clip. Stream chunks to bounded storage. Measure sustained BLE throughput and choose compression and final duration after listening tests. At an illustrative 20 kB/s one raw transfer takes 16 seconds, and delivery involves two BLE transfers.
 2. Use two test accounts and one phone on each platform. Build friend invitations, accepted contacts, authenticated clip upload, private storage, recipient mailbox, push hint, fetch, receipt and deletion. Enforce recipient access, size limits, retention and blocking. Keep tokens and recordings out of logs.
