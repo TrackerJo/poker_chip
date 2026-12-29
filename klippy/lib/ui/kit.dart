@@ -369,7 +369,8 @@ class Notice extends StatelessWidget {
 const _nativeDialogs = MethodChannel('com.kazoom.klippy/dialogs');
 
 bool usesNativeDialogs(BuildContext context) =>
-    !kIsWeb && switch (Theme.of(context).platform) {
+    !kIsWeb &&
+    switch (Theme.of(context).platform) {
       TargetPlatform.iOS || TargetPlatform.android => true,
       _ => false,
     };
@@ -391,9 +392,9 @@ Future<bool> confirm(
         }) ??
         false;
   }
-  return await showDialog<bool>(
+  return await showAdaptiveDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => AlertDialog.adaptive(
           title: Text(title),
           content: Text(detail),
           actions: [

@@ -410,243 +410,281 @@ void main() {
     });
   }
 
-  testWidgets('preset menu opens a prefilled edit sheet after reordering', (
-    tester,
-  ) async {
-    final app = Companion(PresetStore(key), FakeLink())
-      ..nfc = {
-        'presets': [
-          {'id': 'first', 'name': 'First', 'data': 'https://first.example'},
-          {'id': 'second', 'name': 'Second', 'data': 'https://second.example'},
-        ],
-      };
-    await tester.pumpWidget(Klippy(app));
-    await tester.ensureVisible(find.text('NFC'));
-    await tester.tap(find.text('NFC'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'preset menu opens a prefilled edit sheet after reordering',
+    (tester) async {
+      final app = Companion(PresetStore(key), FakeLink())
+        ..nfc = {
+          'presets': [
+            {'id': 'first', 'name': 'First', 'data': 'https://first.example'},
+            {
+              'id': 'second',
+              'name': 'Second',
+              'data': 'https://second.example',
+            },
+          ],
+        };
+      await tester.pumpWidget(Klippy(app));
+      await tester.ensureVisible(find.text('NFC'));
+      await tester.tap(find.text('NFC'));
+      await tester.pumpAndSettle();
 
-    final manage = find.byTooltip('Manage First');
-    await tester.tap(manage);
-    await tester.pumpAndSettle();
-    expect(find.text('Move up'), findsNothing);
-    await tester.tap(find.text('Move down'));
-    await tester.pumpAndSettle();
-    expect(app.links.map((preset) => preset['id']), ['second', 'first']);
+      final manage = find.byTooltip('Manage First');
+      await tester.tap(manage);
+      await tester.pumpAndSettle();
+      expect(find.text('Move up'), findsNothing);
+      await tester.tap(find.text('Move down'));
+      await tester.pumpAndSettle();
+      expect(app.links.map((preset) => preset['id']), ['second', 'first']);
 
-    await tester.tap(manage);
-    await tester.pumpAndSettle();
-    expect(find.text('Move up'), findsOneWidget);
-    expect(find.text('Move down'), findsNothing);
-    await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
-    expect(find.text('Edit preset'), findsOneWidget);
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Saved Presets'), findsOneWidget);
-    expect(
-      find.widgetWithText(TextFormField, 'https://first.example'),
-      findsOneWidget,
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'First'),
-      'Updated preset',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save preset'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(app.links.map((preset) => preset['id']), ['second', 'first']);
-    expect(app.links.last['name'], 'Updated preset');
+      await tester.tap(manage);
+      await tester.pumpAndSettle();
+      expect(find.text('Move up'), findsOneWidget);
+      expect(find.text('Move down'), findsNothing);
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit preset'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Saved Presets'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'https://first.example'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'First'),
+        'Updated preset',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save preset'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(app.links.map((preset) => preset['id']), ['second', 'first']);
+      expect(app.links.last['name'], 'Updated preset');
 
-    await tester.tap(find.text('Updated preset'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Edit preset'), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+      await tester.tap(find.text('Updated preset'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Edit preset'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
-  testWidgets('create preset opens a dismissible sheet and saves in place', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.padding = const FakeViewPadding(bottom: 34);
-    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
-    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetPadding);
-    addTearDown(tester.view.resetViewPadding);
-    addTearDown(tester.view.resetViewPadding);
+  testWidgets(
+    'create preset opens a dismissible sheet and saves in place',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetViewPadding);
 
-    final store = PresetStore(key);
-    final app = Companion(store, FakeLink())..info = {'tagBytes': 40};
-    await tester.pumpWidget(Klippy(app));
-    await tester.ensureVisible(find.text('NFC'));
-    await tester.tap(find.text('NFC'));
-    await tester.pumpAndSettle();
+      final store = PresetStore(key);
+      final app = Companion(store, FakeLink())..info = {'tagBytes': 40};
+      await tester.pumpWidget(Klippy(app));
+      await tester.ensureVisible(find.text('NFC'));
+      await tester.tap(find.text('NFC'));
+      await tester.pumpAndSettle();
 
-    final empty = find.text('No presets yet');
-    final waiting = find.text('Saved on this phone. Waiting to sync.');
-    final create = find.byTooltip('Create preset');
-    expect(empty, findsOneWidget);
-    expect(tester.getCenter(empty).dx, 195);
-    expect(tester.getCenter(empty).dy, inInclusiveRange(337, 507));
-    final button = tester.getRect(create);
-    expect(button.center.dx, greaterThan(292));
-    expect(button.center.dy, greaterThan(633));
-    expect(button.bottom, lessThanOrEqualTo(810));
-    await tester.tap(create);
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Saved Presets'), findsOneWidget);
-    await tester.tapAt(const Offset(20, 100));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(store.savedPresets, isNull);
+      final empty = find.text('No presets yet');
+      final waiting = find.text('Saved on this phone. Waiting to sync.');
+      final create = find.byTooltip('Create preset');
+      expect(empty, findsOneWidget);
+      expect(tester.getCenter(empty).dx, 195);
+      expect(tester.getCenter(empty).dy, inInclusiveRange(337, 507));
+      final button = tester.getRect(create);
+      expect(button.center.dx, greaterThan(292));
+      expect(button.center.dy, greaterThan(633));
+      expect(button.bottom, lessThanOrEqualTo(810));
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Saved Presets'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 100));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(store.savedPresets, isNull);
 
-    await tester.tap(create);
-    await tester.pumpAndSettle();
-    final save = find.widgetWithText(FilledButton, 'Save preset');
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    expect(find.textContaining('Enter a full'), findsNothing);
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.first, 'Portfolio');
-    await tester.enterText(fields.last, 'example.com');
-    await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    expect(find.textContaining('Enter a full'), findsNothing);
-    expect(find.text('Good length'), findsNothing);
-    expect(find.text('Too long'), findsNothing);
-    await tester.enterText(
-      fields.last,
-      'https://portfolio.example/this-link-is-too-long-for-the-puck',
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Too long'), findsOneWidget);
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await tester.enterText(fields.last, 'https://portfolio.example');
-    await tester.pumpAndSettle();
-    expect(find.text('Good length'), findsOneWidget);
-    expect(find.text('Too long'), findsNothing);
-    expect(find.textContaining('bytes'), findsNothing);
-    await tester.tap(save);
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(empty, findsNothing);
-    expect(find.text('Portfolio'), findsOneWidget);
-    expect(find.text('https://portfolio.example'), findsOneWidget);
-    expect(waiting, findsOneWidget);
-    expect(create.hitTestable(), findsOneWidget);
-    expect(
-      rows(store.savedPresets?['presets']).single['data'],
-      'https://portfolio.example',
-    );
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Save preset');
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      expect(find.textContaining('Enter a full'), findsNothing);
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.first, 'Portfolio');
+      await tester.enterText(fields.last, 'example.com');
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      expect(find.textContaining('Enter a full'), findsNothing);
+      expect(find.text('Good length'), findsNothing);
+      expect(find.text('Too long'), findsNothing);
+      await tester.enterText(
+        fields.last,
+        'https://portfolio.example/this-link-is-too-long-for-the-puck',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Too long'), findsOneWidget);
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      await tester.enterText(fields.last, 'https://portfolio.example');
+      await tester.pumpAndSettle();
+      expect(find.text('Good length'), findsOneWidget);
+      expect(find.text('Too long'), findsNothing);
+      expect(find.textContaining('bytes'), findsNothing);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(empty, findsNothing);
+      expect(find.text('Portfolio'), findsOneWidget);
+      expect(find.text('https://portfolio.example'), findsOneWidget);
+      expect(waiting, findsOneWidget);
+      expect(create.hitTestable(), findsOneWidget);
+      expect(
+        rows(store.savedPresets?['presets']).single['data'],
+        'https://portfolio.example',
+      );
 
-    await tester.tap(find.byTooltip('Manage Portfolio'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    expect(empty, findsOneWidget);
-    expect(waiting, findsNothing);
-    expect(create.hitTestable(), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-  testWidgets('mobile preset editing and deletion use native dialogs', (
-    tester,
-  ) async {
-    final messenger = tester.binding.defaultBinaryMessenger;
-    MethodCall? showCall, confirmCall;
-    var confirmed = false;
-    messenger.setMockMethodCallHandler(
-      const MethodChannel('com.kazoom.klippy/preset_sheet'),
-      (call) async {
-        showCall = call;
-        return true;
-      },
-    );
-    messenger.setMockMethodCallHandler(
-      const MethodChannel('com.kazoom.klippy/dialogs'),
-      (call) async {
-        confirmCall = call;
-        return confirmed;
-      },
-    );
-    final app = Companion(PresetStore(key), FakeLink())
-      ..prefs = {'theme': 'dark'}
-      ..nfc = {
-        'presets': [
-          {'id': 'portfolio', 'name': 'Portfolio', 'data': 'https://portfolio.example'},
-        ],
-      };
-    await tester.pumpWidget(Klippy(app));
-    await tester.ensureVisible(find.text('NFC'));
-    await tester.tap(find.text('NFC'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Portfolio'));
-    await tester.pumpAndSettle();
-    expect(showCall?.method, 'show');
-    expect(showCall?.arguments, {
-      'title': 'Edit preset',
-      'name': 'Portfolio',
-      'url': 'https://portfolio.example',
-      'dark': true,
-    });
-    expect(find.byType(BottomSheet), findsNothing);
-
-    Future<void> deletePreset() async {
       await tester.tap(find.byTooltip('Manage Portfolio'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-    }
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(empty, findsOneWidget);
+      expect(waiting, findsNothing);
+      expect(create.hitTestable(), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
-    await deletePreset();
-    expect(confirmCall?.method, 'confirm');
-    expect(confirmCall?.arguments, containsPair('title', 'Delete Portfolio?'));
-    expect(confirmCall?.arguments, containsPair('destructive', true));
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(app.links, hasLength(1));
+  testWidgets(
+    'mobile preset editing and deletion use native dialogs',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      MethodCall? showCall, confirmCall;
+      var confirmed = false;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.kazoom.klippy/preset_sheet'),
+        (call) async {
+          showCall = call;
+          return true;
+        },
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.kazoom.klippy/dialogs'),
+        (call) async {
+          confirmCall = call;
+          return confirmed;
+        },
+      );
+      final app = Companion(PresetStore(key), FakeLink())
+        ..prefs = {'theme': 'dark'}
+        ..nfc = {
+          'presets': [
+            {
+              'id': 'portfolio',
+              'name': 'Portfolio',
+              'data': 'https://portfolio.example',
+            },
+          ],
+        };
+      await tester.pumpWidget(Klippy(app));
+      await tester.ensureVisible(find.text('NFC'));
+      await tester.tap(find.text('NFC'));
+      await tester.pumpAndSettle();
 
-    confirmed = true;
-    await deletePreset();
-    expect(app.links, isEmpty);
-  }, variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
+      await tester.tap(find.text('Portfolio'));
+      await tester.pumpAndSettle();
+      expect(showCall?.method, 'show');
+      expect(showCall?.arguments, {
+        'title': 'Edit preset',
+        'name': 'Portfolio',
+        'url': 'https://portfolio.example',
+        'dark': true,
+      });
+      expect(find.byType(BottomSheet), findsNothing);
 
-  testWidgets('mobile prompts preserve password whitespace', (tester) async {
-    MethodCall? promptCall;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.kazoom.klippy/dialogs'),
-      (call) async {
-        promptCall = call;
-        return ' value ';
-      },
-    );
-    String? answer;
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(builder: (context) => Column(children: [
-        TextButton(
-          onPressed: () async => answer = await prompt(context, 'Name', initial: 'Old name'),
-          child: const Text('Name'),
+      Future<void> deletePreset() async {
+        await tester.tap(find.byTooltip('Manage Portfolio'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+      }
+
+      await deletePreset();
+      expect(confirmCall?.method, 'confirm');
+      expect(
+        confirmCall?.arguments,
+        containsPair('title', 'Delete Portfolio?'),
+      );
+      expect(confirmCall?.arguments, containsPair('destructive', true));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(app.links, hasLength(1));
+
+      confirmed = true;
+      await deletePreset();
+      expect(app.links, isEmpty);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
+
+  testWidgets(
+    'mobile prompts preserve password whitespace',
+    (tester) async {
+      MethodCall? promptCall;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.kazoom.klippy/dialogs'),
+        (call) async {
+          promptCall = call;
+          return ' value ';
+        },
+      );
+      String? answer;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Column(
+              children: [
+                TextButton(
+                  onPressed: () async => answer = await prompt(
+                    context,
+                    'Name',
+                    initial: 'Old name',
+                  ),
+                  child: const Text('Name'),
+                ),
+                TextButton(
+                  onPressed: () async =>
+                      answer = await prompt(context, 'Password', secret: true),
+                  child: const Text('Password'),
+                ),
+              ],
+            ),
+          ),
         ),
-        TextButton(
-          onPressed: () async => answer = await prompt(context, 'Password', secret: true),
-          child: const Text('Password'),
-        ),
-      ])),
-    ));
+      );
 
-    await tester.tap(find.text('Name'));
-    await tester.pumpAndSettle();
-    expect(promptCall?.method, 'prompt');
-    expect(promptCall?.arguments, containsPair('initial', 'Old name'));
-    expect(answer, 'value');
+      await tester.tap(find.text('Name'));
+      await tester.pumpAndSettle();
+      expect(promptCall?.method, 'prompt');
+      expect(promptCall?.arguments, containsPair('initial', 'Old name'));
+      expect(answer, 'value');
 
-    await tester.tap(find.text('Password'));
-    await tester.pumpAndSettle();
-    expect(promptCall?.arguments, containsPair('secret', true));
-    expect(answer, ' value ');
-    expect(find.byType(AlertDialog), findsNothing);
-  }, variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
+      await tester.tap(find.text('Password'));
+      await tester.pumpAndSettle();
+      expect(promptCall?.arguments, containsPair('secret', true));
+      expect(answer, ' value ');
+      expect(find.byType(AlertDialog), findsNothing);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 }
