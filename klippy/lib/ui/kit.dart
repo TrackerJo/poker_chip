@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/cupertino.dart'
+    show CupertinoColors, CupertinoDynamicColor, CupertinoIcons;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,25 +43,31 @@ extension UI on BuildContext {
 
 ThemeData brand(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final background = Color(dark ? 0xff09090b : 0xffeef0f6);
-  final surface = Color(dark ? 0xff1d1e22 : 0xffffffff);
-  final ink = Color(dark ? 0xfffdfdff : 0xff0c0c10);
+  final background = dark ? Colors.black : Colors.white;
+  final surface = dark ? const Color(0xff17181b) : const Color(0xfff7f8fa);
+  final ink = dark ? Colors.white : Colors.black;
   final primary = Color(dark ? 0xff78bbff : 0xff0064d8);
   return ThemeData(
     brightness: brightness,
     scaffoldBackgroundColor: background,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: brightness,
-    ).copyWith(surface: surface, onSurface: ink, primary: primary),
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: brightness,
+        ).copyWith(
+          surface: background,
+          surfaceContainerLow: surface,
+          onSurface: ink,
+          primary: primary,
+        ),
     splashFactory: NoSplash.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: background,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
         color: ink,
-        fontWeight: FontWeight.w700,
-        fontSize: 19,
+        fontWeight: FontWeight.w600,
+        fontSize: 17,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -94,9 +101,9 @@ String when(int? ms) {
 const gap = SizedBox(height: 14);
 const small = SizedBox(height: 7);
 const headline = TextStyle(
-  fontSize: 25,
-  fontWeight: FontWeight.w800,
-  letterSpacing: -.75,
+  fontSize: 24,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -.4,
 );
 
 class Detail extends StatelessWidget {
@@ -142,7 +149,7 @@ class SheetPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
             children: children,
           ),
         ),
@@ -157,41 +164,25 @@ class Panel extends StatelessWidget {
     super.key,
     this.tap,
     this.padding = 18,
-    this.radius = 23,
+    this.radius = 24,
+    this.feature,
   });
   final Widget child;
   final VoidCallback? tap;
   final double padding, radius;
+  final Feature? feature;
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(
-        color: context.dark
-            ? Colors.white.withValues(alpha: .07)
-            : Colors.white70,
-        width: .7,
-      ),
-    );
     final content = Padding(padding: EdgeInsets.all(padding), child: child);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: shape,
-        shadows: [
-          if (!context.dark)
-            const BoxShadow(
-              color: Color(0x0c19274c),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-        ],
+    return Material(
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(radius),
       ),
-      child: Material(
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        color: Theme.of(context).colorScheme.surface,
-        child: tap == null ? content : InkWell(onTap: tap, child: content),
-      ),
+      clipBehavior: Clip.antiAlias,
+      color:
+          feature?.fill(context) ??
+          Theme.of(context).colorScheme.surfaceContainerLow,
+      child: tap == null ? content : InkWell(onTap: tap, child: content),
     );
   }
 }
@@ -313,7 +304,7 @@ class _ActionButtonState extends State<ActionButton> {
       child: FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: widget.secondary
-              ? scheme.surface
+              ? scheme.surfaceContainerLow
               : widget.danger
               ? scheme.error
               : null,
@@ -467,30 +458,31 @@ Future<String?> prompt(
 }
 
 enum Feature {
-  games('Games', 'score'),
-  nfc('NFC', 'nfc'),
-  music('Music', 'music'),
-  voice('Voice', 'voice_notes');
+  games('Games', CupertinoIcons.plus_slash_minus, CupertinoColors.systemPurple),
+  nfc('NFC', CupertinoIcons.radiowaves_right, CupertinoColors.systemBlue),
+  music('Music', CupertinoIcons.music_note_2, CupertinoColors.systemPink),
+  voice('Voice', CupertinoIcons.waveform, CupertinoColors.systemOrange);
 
-  const Feature(this.label, this.iconName);
+  const Feature(this.label, this.symbol, this.color);
   final String label;
-  final String iconName;
+  final IconData symbol;
+  final CupertinoDynamicColor color;
+
+  Color fill(BuildContext context) => Color.alphaBlend(
+    color.resolveFrom(context).withValues(alpha: context.dark ? .20 : .085),
+    Theme.of(context).scaffoldBackgroundColor,
+  );
 }
 
 class BadgeIcon extends StatelessWidget {
-  const BadgeIcon(this.feature, {super.key, this.size = 64});
+  const BadgeIcon(this.feature, {super.key, this.size = 48});
   final Feature feature;
   final double size;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(size / 6),
-    child: Image.asset(
-      'assets/app-icons/${feature.iconName}.png',
-      height: size,
-      width: size,
-      excludeFromSemantics: true,
-      filterQuality: FilterQuality.medium,
-    ),
+  Widget build(BuildContext context) => Icon(
+    feature.symbol,
+    size: size,
+    color: feature.color.resolveFrom(context),
   );
 }
 

@@ -61,6 +61,7 @@ class VoicePage extends StatelessWidget {
       gap,
       if (m.timeline.isEmpty)
         const Panel(
+          feature: Feature.voice,
           Column(
             children: [
               BadgeIcon(Feature.voice),
@@ -299,6 +300,7 @@ class _LoginPageState extends State<LoginPage> {
     final m = context.app.mail;
     return SheetPage('Voice', [
       const Panel(
+        feature: Feature.voice,
         Column(
           children: [
             BadgeIcon(Feature.voice),

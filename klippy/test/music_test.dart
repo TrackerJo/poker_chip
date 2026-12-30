@@ -78,6 +78,7 @@ void main() {
           name = 'Second';
         } else if (path == '/v1/me/player/pause') {
           paused = true;
+          return http.Response('OK', 200);
         } else {
           fail('Unexpected playback request');
         }

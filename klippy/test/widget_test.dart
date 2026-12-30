@@ -1,3 +1,4 @@
+import 'dart:async';
 import "dart:typed_data" show BytesBuilder;
 import 'dart:convert';
 import 'dart:io';
@@ -9,6 +10,7 @@ import 'package:klippy/core/link.dart';
 import 'package:klippy/core/music.dart';
 import 'package:klippy/main.dart';
 import 'package:klippy/ui/kit.dart';
+import 'package:klippy/ui/remote.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class FakeLink extends Link {
@@ -84,6 +86,24 @@ class FakePlayer extends Music {
   Future<Json> command(Json request) async {
     calls++;
     return {'ok': true};
+  }
+}
+
+class ConnectedPlayer extends FakePlayer {
+  Completer<Json>? pending;
+  @override
+  Future<Json> command(Json request) {
+    if (pending == null) return super.command(request);
+    calls++;
+    return pending!.future;
+  }
+
+  int polls = 0;
+  @override
+  bool get connected => true;
+  @override
+  Future<void> poll() async {
+    polls++;
   }
 }
 
@@ -355,6 +375,158 @@ void main() {
       await dir.delete(recursive: true);
     },
   );
+  testWidgets(
+    'Music locks controls, rolls back failure and keeps accepted pause',
+    (tester) async {
+      final music = ConnectedPlayer()
+        ..pending = Completer<Json>()
+        ..player = {
+          'playing': true,
+          'controls': ['pause', 'play', 'next'],
+        };
+      final app = Companion(Store(NoDb(), key), FakeLink(), playback: music);
+      await tester.pumpWidget(
+        Scope(
+          model: app,
+          child: const MaterialApp(home: MusicPage()),
+        ),
+      );
+      await tester.tap(find.byTooltip('pause'));
+      await tester.pump();
+      expect(find.byIcon(CupertinoIcons.play_fill), findsOneWidget);
+      await tester.tap(find.byTooltip('next'));
+      await tester.tap(find.byTooltip('play'));
+      expect(music.calls, 1);
+      music.pending!.completeError(const Problem('Playback failed'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('pause'), findsOneWidget);
+      music.pending = Completer<Json>();
+      await tester.tap(find.byTooltip('pause'));
+      music.pending!.complete({});
+      await tester.pumpAndSettle();
+      expect(music.calls, 2);
+      expect(music.sending, isFalse);
+      expect(find.byTooltip('play'), findsOneWidget);
+    },
+  );
+  testWidgets('connected Music page refreshes from the header', (tester) async {
+    final music = ConnectedPlayer()
+      ..player = {
+        'name': 'Song',
+        'artist': 'Artist',
+        'playing': true,
+        'controls': ['pause'],
+      };
+    final app = Companion(Store(NoDb(), key), FakeLink(), playback: music);
+    await tester.pumpWidget(
+      Scope(
+        model: app,
+        child: const MaterialApp(home: MusicPage()),
+      ),
+    );
+    expect(find.text('Browse playlists'), findsNothing);
+    expect(find.text('Reconnect Spotify'), findsNothing);
+    expect(find.text('Disconnect Spotify'), findsOneWidget);
+    expect(find.text('Artist'), findsOneWidget);
+    final refresh = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byTooltip('Refresh player'),
+    );
+    await tester.tap(refresh);
+    expect(music.polls, 1);
+    await tester.tap(find.byTooltip('pause'));
+    expect(music.calls, 1);
+  });
+
+  void expectPageBackground(WidgetTester tester, Color expected) {
+    final page = find.byType(Scaffold);
+    final theme = Theme.of(tester.element(page));
+    expect(
+      tester.widget<Scaffold>(page).backgroundColor ??
+          theme.scaffoldBackgroundColor,
+      expected,
+    );
+  }
+
+  testWidgets('Setup recovers from denied Bluetooth and shows nearby pucks', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 600);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final link = DeviceLink()..deny = 'Turn on Bluetooth.';
+    await tester.pumpWidget(Klippy(Companion(PresetStore(key), link)));
+    Future<void> tap(String text) async {
+      final target = find.text(text);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Pair your puck');
+    expect(find.text('Wake your puck'), findsOneWidget);
+    await tap('Find my puck');
+    expect(find.text('Turn on Bluetooth.'), findsOneWidget);
+    link.deny = null;
+    await tap('Find my puck');
+    expect(find.text('Turn on Bluetooth.'), findsNothing);
+    expect(find.text('Choose your puck'), findsOneWidget);
+    expect(find.text('ID ending in 23456'), findsOneWidget);
+    await tap('Scan again');
+    expect(find.text('Set up later'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Pair your puck'), findsOneWidget);
+  });
+
+  testWidgets('Settings changes appearance and opens support at large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final app = Companion(PresetStore(key), FakeLink());
+    await tester.pumpWidget(Klippy(app));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not paired'), findsOneWidget);
+    for (final mode in ThemeMode.values) {
+      await tester.tap(
+        find.text(switch (mode) {
+          ThemeMode.system => 'Match phone',
+          ThemeMode.light => 'Light',
+          ThemeMode.dark => 'Dark',
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(app.theme, mode);
+      if (mode != ThemeMode.system) {
+        expectPageBackground(
+          tester,
+          mode == ThemeMode.dark ? Colors.black : Colors.white,
+        );
+      }
+      expect(find.byIcon(CupertinoIcons.checkmark), findsOneWidget);
+    }
+    tester.view.physicalSize = const Size(320, 600);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Help and privacy').hitTestable(),
+      200,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Help and privacy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Can’t find your puck?'), findsOneWidget);
+  });
+
   for (final theme in ['light', 'dark']) {
     testWidgets('$theme home and routes have touch haptics, no bottom tabs', (
       tester,
@@ -376,6 +548,20 @@ void main() {
       await tester.pumpWidget(Klippy(a));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsNothing);
+
+      final background = theme == 'dark' ? Colors.black : Colors.white;
+      expectPageBackground(tester, background);
+      final games = tester.getTopLeft(find.text('Games'));
+      final nfc = tester.getTopLeft(find.text('NFC'));
+      final music = tester.getTopLeft(find.text('Music'));
+      final voice = tester.getTopLeft(find.text('Voice'));
+      expect(nfc.dx, greaterThan(games.dx));
+      expect(nfc.dy, games.dy);
+      expect(music.dx, games.dx);
+      expect(music.dy, greaterThan(games.dy));
+      expect(voice, Offset(nfc.dx, music.dy));
+      expect(find.text('Voice').hitTestable(), findsOneWidget);
+
       for (final entry in {
         'Pair your puck': 'Find my puck',
         'Games': 'Your first game',
@@ -388,6 +574,7 @@ void main() {
         await tester.tap(find.text(entry.key));
         await tester.pumpAndSettle();
         expect(touches, before + 1);
+        expectPageBackground(tester, background);
         expect(find.text(entry.value), findsOneWidget);
         if (entry.key == 'NFC') {
           final create = tester.widget<FloatingActionButton>(

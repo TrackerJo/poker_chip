@@ -237,6 +237,8 @@ class Music extends ChangeNotifier {
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw const Problem('Spotify could not complete that request.');
     }
+    // Playback writes need only the success status, regardless of body format.
+    if (method != 'GET') return null;
     return res.bodyBytes.isEmpty
         ? null
         : jsonDecode(utf8.decode(res.bodyBytes)) as Json;
@@ -310,6 +312,30 @@ class Music extends ChangeNotifier {
             : 'Unable to read Spotify playback. Retry.';
       }
     } finally {
+      notifyListeners();
+    }
+  }
+
+  Json? _pending;
+  bool get sending => _pending != null;
+  Json? get displayedPlayer =>
+      player == null || !sending ? player : {...player!, ..._pending!};
+
+  Future<void> sendControl(String cmd, [dynamic value]) async {
+    if (sending) return;
+    final session = _session;
+    _pending = switch (cmd) {
+      'play' || 'pause' => {'playing': cmd == 'play'},
+      'shuffle' || 'repeat' || 'volume' => {cmd: value},
+      _ => {},
+    };
+    notifyListeners();
+    try {
+      await command({'command': cmd, 'value': value});
+      // Spotify's first state read can lag behind an accepted command.
+      if (session == _session) player = displayedPlayer;
+    } finally {
+      _pending = null;
       notifyListeners();
     }
   }

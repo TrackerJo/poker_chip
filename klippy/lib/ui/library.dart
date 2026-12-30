@@ -27,6 +27,7 @@ class GamesPage extends StatelessWidget {
     return SheetPage('Games', [
       if (a.games.isEmpty)
         const Panel(
+          feature: Feature.games,
           Column(
             children: [
               BadgeIcon(Feature.games),
@@ -76,6 +77,7 @@ class GamePage extends StatelessWidget {
     };
     return SheetPage(gameNames[game['kind']]!, [
       Panel(
+        feature: Feature.games,
         Column(
           children: [
             const BadgeIcon(Feature.games),
@@ -122,6 +124,80 @@ class GamePage extends StatelessWidget {
   }
 }
 
+class _PresetTile extends StatelessWidget {
+  const _PresetTile({
+    required super.key,
+    required this.name,
+    required this.url,
+    required this.verified,
+    required this.onEdit,
+    required this.menu,
+  });
+
+  final String name, url;
+  final bool verified;
+  final VoidCallback onEdit;
+  final PresetMenu menu;
+
+  @override
+  Widget build(BuildContext context) {
+    final blue = Feature.nfc.color.resolveFrom(context);
+    return Panel(
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+        child: Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: blue, shape: BoxShape.circle),
+              child: SizedBox.square(
+                dimension: 44,
+                child: Icon(
+                  verified
+                      ? CupertinoIcons.checkmark_seal_fill
+                      : CupertinoIcons.link,
+                  size: 24,
+                  color: Colors.white,
+                  semanticLabel: verified ? 'Verified on tag' : null,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -.3,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    url,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: context.muted,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            menu,
+          ],
+        ),
+      ),
+      feature: Feature.nfc,
+      padding: 0,
+      tap: onEdit,
+    );
+  }
+}
+
 class LinksPage extends StatefulWidget {
   const LinksPage({super.key});
 
@@ -157,53 +233,48 @@ class _LinksPageState extends State<LinksPage> {
     }
 
     final content = <Widget>[
-      if (links.isNotEmpty)
-        Group([
-          for (final (i, p) in links.indexed)
-            Entry(
-              p['name'],
-              key: ValueKey(p['id']),
-              subtitle: p['data'],
-              lead: Icon(
-                p['id'] == active?['id'] && p['data'] == active?['data']
-                    ? CupertinoIcons.checkmark_seal_fill
-                    : CupertinoIcons.link,
-                color: context.tint,
-              ),
-              tap: () => _openPreset(preset: p),
-              end: PresetMenu(
-                label: 'Manage ${p["name"]}',
-                canMoveUp: i > 0,
-                canMoveDown: i < links.length - 1,
-                onSelected: (action) async {
-                  switch (action) {
-                    case PresetAction.edit:
-                      await _openPreset(preset: p);
-                    case PresetAction.moveUp:
-                      await move(p['id'], -1);
-                    case PresetAction.moveDown:
-                      await move(p['id'], 1);
-                    case PresetAction.delete:
-                      if (await confirm(
-                            context,
-                            'Delete ${p["name"]}?',
-                            'The saved preset will be removed. A link already on the tag stays there until another write.',
-                            'Delete',
-                            destructive: true,
-                          ) &&
-                          context.mounted) {
-                        await context.run(
-                          () => a.saveLinks([...a.links]..remove(p)),
-                        );
-                      }
+      for (final (i, p) in links.indexed) ...[
+        if (i > 0) const SizedBox(height: 12),
+        _PresetTile(
+          key: ValueKey(p['id']),
+          name: p['name'],
+          url: p['data'],
+          verified: p['id'] == active?['id'] && p['data'] == active?['data'],
+          onEdit: () => _openPreset(preset: p),
+          menu: PresetMenu(
+            label: 'Manage ${p["name"]}',
+            canMoveUp: i > 0,
+            canMoveDown: i < links.length - 1,
+            onSelected: (action) async {
+              switch (action) {
+                case PresetAction.edit:
+                  await _openPreset(preset: p);
+                case PresetAction.moveUp:
+                  await move(p['id'], -1);
+                case PresetAction.moveDown:
+                  await move(p['id'], 1);
+                case PresetAction.delete:
+                  if (await confirm(
+                        context,
+                        'Delete ${p["name"]}?',
+                        'The saved preset will be removed. A link already on the tag stays there until another write.',
+                        'Delete',
+                        destructive: true,
+                      ) &&
+                      context.mounted) {
+                    await context.run(
+                      () => a.saveLinks([...a.links]..remove(p)),
+                    );
                   }
-                },
-              ),
-            ),
-        ]),
+              }
+            },
+          ),
+        ),
+      ],
       if (active != null) ...[
         if (links.isNotEmpty) gap,
         Panel(
+          feature: Feature.nfc,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -220,7 +291,25 @@ class _LinksPageState extends State<LinksPage> {
       ],
       if (pending) ...[
         if (links.isNotEmpty || active != null) gap,
-        const Detail('Saved on this phone. Waiting to sync.'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              Icon(CupertinoIcons.clock, size: 16, color: context.muted),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'Saved on this phone. Waiting to sync.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.muted,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
       if (a.issue != null) Notice(a.issue!),
       if (a.paired && (pending || a.issue != null)) ...[
@@ -258,9 +347,9 @@ class _LinksPageState extends State<LinksPage> {
                 if (content.isNotEmpty)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      18,
+                      20,
                       14,
-                      18,
+                      20,
                       links.isEmpty ? 0 : 88,
                     ),
                     sliver: SliverList.list(children: content),
@@ -274,14 +363,7 @@ class _LinksPageState extends State<LinksPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            CircleAvatar(
-                              radius: 30,
-                              backgroundColor: context.tint.withValues(
-                                alpha: .12,
-                              ),
-                              foregroundColor: context.tint,
-                              child: const Icon(CupertinoIcons.link, size: 28),
-                            ),
+                            const BadgeIcon(Feature.nfc),
                             gap,
                             const Text(
                               'No presets yet',
